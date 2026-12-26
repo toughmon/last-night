@@ -1,7 +1,11 @@
 class_name Arsenal
 extends Node2D
-## Fires every weapon the player owns. One function per weapon; numbers come
-## from Db.WEAPONS, indexed by level.
+## The hero's own blow with the mace, which is always there, and every weapon
+## picked up on the way. One function per weapon; numbers come from Db.WEAPONS,
+## indexed by level.
+
+## Spells that make the lantern flare before they fly, and their light.
+const LIT := {fireball = Color(1.0, 0.56, 0.2), meteor = Color(1.0, 0.42, 0.16), chain = Color(0.5, 0.72, 1.0), frost = Color(0.6, 0.86, 1.0)}
 
 var game: Game
 var _cd: Dictionary = {}
@@ -15,6 +19,10 @@ var _heart: Sprite2D
 var _beat := 0.0
 var _add := CanvasItemMaterial.new()
 var _whip_turn := 0.0
+var _flared := -9.0            ## when the lantern last lit up
+var armed := true              ## the hero strikes on their own; tests switch it off
+var _blow_cd := 0.35
+var _drawn := 0.0              ## until the mace falls
 
 
 func _ready() -> void:
@@ -29,10 +37,8 @@ func tick(dt: float) -> void:
 			var i: int = game.build.weapons[id] - 1
 			var wait: float = call("_" + id, i)
 			_cd[id] = wait * (haste if wait > 0.12 else 1.0)
-	if game.build.weapons.has("mace") and _cd.mace < HeroRig.WINDUP and not game.player.rig.busy():
-		var foe := _aim(_n("mace", "area", game.build.weapons.mace - 1) * 1.25)
-		if foe != null:
-			game.player.wind_up(foe.position - game.player.position)
+	_tick_melee(dt, haste)
+	_flare()
 	_tick_aura(dt)
 	_tick_shields(dt)
 	_tick_rings(dt)
@@ -55,32 +61,163 @@ func _aim(reach: float) -> Enemy:
 	return game.grid.nearest(game.player.position, reach)
 
 
-# ------------------------------------------------------------------ bone mace
-func _mace(i: int) -> float:
-	var area := _n("mace", "area", i)
-	var foe := _aim(area * 1.25)
-	if foe == null:
-		return 0.08
+## The lantern lights up a moment before the next spell, but not at every one.
+func _flare() -> void:
+	if game.clock - _flared < 0.75:
+		return
+	for id: String in LIT:
+		if game.build.weapons.has(id) and _cd[id] < HeroRig.FLARE:
+			if _aim(520.0) != null:
+				_flared = game.clock
+				game.player.rig.flare(LIT[id])
+			return
+
+
+# ------------------------------------------------------------- the hero's blow
+## Takes no weapon slot and grows with the hero's level.
+func melee_reach() -> float:
+	return minf(Db.MELEE.reach + Db.MELEE.reach_up * (game.level - 1), Db.MELEE.reach_max)
+
+
+func melee_damage() -> float:
+	return (Db.MELEE.dmg + Db.MELEE.dmg_up * (game.level - 1)) * (1.0 + game.build.stat("might"))
+
+
+func _tick_melee(dt: float, haste: float) -> void:
+	if not armed:
+		return
+	if _drawn > 0.0:
+		_drawn -= dt
+		if _drawn <= 0.0:
+			_blow()
+			_blow_cd = Db.MELEE.cd * haste - HeroRig.WINDUP
+		return
+	_blow_cd -= dt
+	if _blow_cd <= 0.0:
+		var foe := _aim(melee_reach() * 1.1)
+		if foe != null:
+			_drawn = HeroRig.WINDUP
+			game.player.wind_up(foe.position - game.player.position)
+
+
+func _blow() -> void:
 	var at := game.player.position
-	var dir := (foe.position - at).normalized()
-	var full := i == Db.WEAPON_EVOLVED - 1
-	var both := i >= 3
-	for e: Enemy in game.grid.in_circle(at, area):
-		var a := absf(dir.angle_to(e.position - at))
-		if full or a < 1.45 or (both and a > PI - 1.2):
-			game.strike(e, _dmg("mace", i), "mace", at, _n("mace", "knock", i))
+	var reach := melee_reach()
+	var foe := _aim(reach * 1.4)
+	var dir := (foe.position - at).normalized() if foe != null else Vector2(game.player.facing, 0)
+	for e: Enemy in game.grid.in_circle(at, reach):
+		if e.position.distance_to(at) < 34.0 or absf(dir.angle_to(e.position - at)) < Db.MELEE.arc:
+			game.strike(e, melee_damage(), "melee", at, Db.MELEE.knock)
 	var trail: Color = Db.SKINS[game.player.skin].trail
 	trail.a = 0.9
-	var size := area * 2.0 / 262.0
-	game.fx.burst("slash_white", _hand() + dir * area * 0.22, size * 0.92, trail, 0.24, {rot = dir.angle() + PI - 0.5, spin = 5.5, grow = 0.12, squash = 0.9, follow = null})
-	if both:
-		game.fx.burst("slash_white", _hand() - dir * area * 0.22, size * 0.86, trail, 0.24, {rot = dir.angle() - 0.5, spin = 5.5, grow = 0.12, squash = 0.9})
-	if full:
-		var key := "hero/eclipse/mace" if game.player.skin == "eclipse" else "weapons/mace_evolved"
-		game.fx.burst("", _hand() + dir * area * 0.62, 0.36, Color.WHITE, 0.34, {key = key, spin = 9.0, vel = dir.orthogonal() * 260.0, grow = 0.1})
+	game.fx.burst("slash_white", _hand() + dir * reach * 0.22, reach * 2.0 / 262.0 * 0.92, trail, 0.24, {rot = dir.angle() + PI - 0.5, spin = 5.5, grow = 0.12, squash = 0.9})
 	game.player.swing(dir)
-	Sfx.play("swing_heavy" if full else "swing", at)
-	return _n("mace", "cd", i)
+	Sfx.play("swing", at)
+
+
+# ------------------------------------------------------------------- fireball
+func _fireball(i: int) -> float:
+	var foe := _aim(600.0)
+	if foe == null:
+		return 0.1
+	var evolved := i == Db.WEAPON_EVOLVED - 1
+	var from := _hand()
+	var dir := (foe.position - Vector2(0, foe.radius * 0.6) - from).normalized()
+	var n := int(_n("fireball", "count", i))
+	for k in n:
+		game.shots.fire("fireball", "spells/fireskull_" if evolved else "spells/fireball_", from, dir.rotated((k - (n - 1) * 0.5) * 0.34) * (520.0 if evolved else 600.0),
+			0.60 if evolved else 0.58 + i * 0.02, 30.0 if evolved else 17.0, 0.0,
+			{frames = 4, life = 1.05, on_hit = _explode.bind("fireball", _n("fireball", "area", i), _dmg("fireball", i), 2.4 if evolved else 0.0)})
+	game.player.throw(dir)
+	Sfx.play("fireball", from)
+	return _n("fireball", "cd", i)
+
+
+## Fire bursts at `at`; with `burn` seconds the ground keeps burning.
+func _explode(at: Vector2, weapon: String, area: float, damage: float, burn: float) -> void:
+	for e: Enemy in game.grid.in_circle(at, area):
+		game.strike(e, damage, weapon, at, 120.0)
+	game.fx.burst("", at, area * 2.0 / 190.0, Color.WHITE if area < 120.0 else Color(1, 1, 1, 0.82), 0.40, {key = "spells/blast_", frames = 7, rot = randf() * TAU, grow = 0.0, hold = 0.8, must = area > 120.0})
+	if burn > 0.0:
+		game.zones.burn(at, area * 0.8, damage * 0.16, burn, weapon)
+	Sfx.play("burst" if area < 90.0 else "explode", at)
+
+
+# ------------------------------------------------------------ chain lightning
+func _chain(i: int) -> float:
+	var near := game.grid.nearest(game.player.position, 480.0)
+	if near == null:
+		return 0.12
+	var evolved := i == Db.WEAPON_EVOLVED - 1
+	var struck: Dictionary = {}
+	for k in int(_n("chain", "count", i)):
+		var from := _hand()
+		var foe := game.grid.nearest(game.player.position, 480.0, struck)
+		var damage := _dmg("chain", i)
+		for jump in int(_n("chain", "jumps", i)):
+			if foe == null:
+				break
+			struck[foe.uid] = true
+			var at := foe.position - Vector2(0, foe.radius * 0.8)
+			game.fx.arc(from, at, 1.25 if evolved else 1.0)
+			game.strike(foe, damage, "chain", from, 30.0)
+			if evolved and foe.rank < Enemy.Rank.MINIBOSS:
+				foe.stun = maxf(foe.stun, 0.35)
+			damage *= 0.92
+			from = at
+			foe = game.grid.nearest(foe.position, _n("chain", "area", i), struck)
+	game.player.throw(near.position - game.player.position)
+	Sfx.play("zap", _hand())
+	return _n("chain", "cd", i)
+
+
+# --------------------------------------------------------------- frost shards
+func _frost(i: int) -> float:
+	var foe := _aim(560.0)
+	if foe == null:
+		return 0.12
+	var evolved := i == Db.WEAPON_EVOLVED - 1
+	var from := _hand()
+	var dir := (foe.position - Vector2(0, foe.radius * 0.6) - from).normalized()
+	var n := int(_n("frost", "count", i))
+	for k in n:
+		var d := dir.rotated(TAU * k / n if evolved else (k - (n - 1) * 0.5) * 0.17)
+		game.shots.fire("frost", "spells/shard", from, d * (720.0 if evolved else 780.0), 0.44 if evolved else 0.34, 20.0 if evolved else 15.0, _dmg("frost", i),
+			{pierce = int(_n("frost", "pierce", i)), life = 0.62 if evolved else 0.72, knock = 35.0, slow = 1.6, freeze = 0.7 if evolved else 0.0})
+	if evolved:
+		game.fx.burst("", game.player.position + Vector2(0, 4), 0.55, Color(0.75, 0.9, 1.0, 0.8), 0.4, {key = "effects/shock_ring", floor = true, grow = 1.4})
+	game.player.throw(dir)
+	Sfx.play("shard", from)
+	return _n("frost", "cd", i)
+
+
+# -------------------------------------------------------------------- meteors
+func _meteor(i: int) -> float:
+	var pool := _spread_targets(14, 430.0)
+	if pool.is_empty():
+		return 0.2
+	var area := _n("meteor", "area", i)
+	# the thickest part of the horde first
+	var crowd := func(e: Enemy) -> int: return game.grid.in_circle(e.position, area).size() + (6 if e.rank >= Enemy.Rank.MINIBOSS else 0)
+	var spots: Array = pool.map(func(e: Enemy) -> Array: return [crowd.call(e), e.position + e.knock * 0.1])
+	spots.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var hit: Array = []
+	for spot: Array in spots:
+		if hit.size() < int(_n("meteor", "count", i)) and hit.all(func(at: Vector2) -> bool: return at.distance_to(spot[1]) > area * 0.8):
+			hit.append(spot[1])
+	for k in hit.size():
+		var to: Vector2 = game.arena.clamp_inside(hit[k])
+		var from := to + Vector2(300, -760)
+		var fall := 0.62 + k * 0.13
+		var land := func() -> void:
+			_explode(to, "meteor", area, _dmg("meteor", i), _n("meteor", "time", i))
+			game.fx.burst("shock_ring", to, area * 2.0 / 262.0, Color(1.0, 0.86, 0.76, 0.9), 0.6, {floor = true, grow = 0.25, hold = 0.5})
+			game.shake(4.0)
+		game.shots.fire("meteor", "spells/meteor_", from, (to - from).normalized(), 0.5 + area * 0.0014, 0.0, 0.0, {mode = Shots.Mode.LOB, frames = 4, to = to, life = fall, on_land = land})
+		game.fx.burst("", to, area * 1.5 / 293.0, Color(0.1, 0.05, 0.05, 0.6), fall, {key = "decals/scorch", floor = true, grow = 0.3, hold = 0.9})
+	game.player.throw(hit[0] - game.player.position)
+	Sfx.play("meteor", hit[0])
+	return _n("meteor", "cd", i)
 
 
 # ----------------------------------------------------------------------- crow

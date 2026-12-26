@@ -53,14 +53,14 @@ func nearest(at: Vector2, max_dist: float, skip: Dictionary = {}) -> Enemy:
 	var best: Enemy = null
 	var best_d := max_dist * max_dist
 	# widen the search ring by ring; most calls end in the first one
-	var ring := 160.0
-	while best == null and ring < max_dist * 1.99:
-		for e: Enemy in in_circle(at, minf(ring, max_dist)):
+	var ring := 0.0
+	while best == null and ring < max_dist:
+		ring = minf(maxf(160.0, ring * 2.0), max_dist)
+		for e: Enemy in in_circle(at, ring):
 			var d := at.distance_squared_to(e.position)
 			if d < best_d and not skip.has(e.uid):
 				best_d = d
 				best = e
-		ring *= 2.0
 	return best
 
 

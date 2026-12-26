@@ -51,10 +51,16 @@ func _make_orb() -> Texture2D:
 
 
 ## opts: mode, pierce, knock, spin, aim (sprite's own angle), target, life, arc,
-## on_land (Callable), color, slow, trail, hit_gap, key, flip
+## on_land (Callable), color, slow and freeze (seconds), trail, hit_gap,
+## frames (the key is the start of that many pictures, flying to the right),
+## on_hit (Callable with the place: the shot bursts instead of striking)
 func fire(weapon: String, key: String, at: Vector2, vel: Vector2, size: float, radius: float, damage: float, opts := {}) -> void:
 	var s := _take()
-	s.texture = Art.tex(key)
+	var frames: int = opts.get("frames", 0)
+	s.texture = Art.tex(key + "0" if frames > 0 else key)
+	if frames > 0:
+		s.offset = s.texture.get_size() * 0.5 - Art.anchor(key + "0")
+		s.flip_v = vel.x < 0.0
 	s.modulate = opts.get("color", Color.WHITE)
 	s.position = at
 	s.scale = Vector2.ONE * size
@@ -63,7 +69,8 @@ func fire(weapon: String, key: String, at: Vector2, vel: Vector2, size: float, r
 		mode = opts.get("mode", Mode.STRAIGHT), life = opts.get("life", 1.2), pierce = opts.get("pierce", 1), knock = opts.get("knock", 60.0),
 		spin = opts.get("spin", 0.0), aim = opts.get("aim", 0.0), target = opts.get("target"), target_uid = opts.target.uid if opts.get("target") != null else 0,
 		from = at, to = opts.get("to", at), arc = opts.get("arc", 0.0), land = opts.get("on_land", Callable()), hits = {},
-		hit_gap = opts.get("hit_gap", 99.0), speed = vel.length(), trail = opts.get("trail", Color(0, 0, 0, 0)), trail_t = 0.0, slow = opts.get("slow", 0.0)})
+		hit_gap = opts.get("hit_gap", 99.0), speed = vel.length(), trail = opts.get("trail", Color(0, 0, 0, 0)), trail_t = 0.0, slow = opts.get("slow", 0.0), freeze = opts.get("freeze", 0.0),
+		key = key, frames = frames, burst = opts.get("on_hit", Callable())})
 
 
 func enemy_shot(kind: String, from: Vector2, at: Vector2, damage: float) -> void:
@@ -106,6 +113,7 @@ func _take() -> Sprite2D:
 	s.visible = true
 	s.material = null
 	s.flip_v = false
+	s.offset = Vector2.ZERO
 	return s
 
 
@@ -118,8 +126,12 @@ func tick(dt: float) -> void:
 		if b.t >= b.life:
 			if b.land.is_valid():
 				b.land.call()
+			elif not b.hostile and b.burst.is_valid():
+				b.burst.call(s.position)
 			_drop(i)
 			continue
+		if not b.hostile and b.frames > 0:
+			s.texture = Art.tex(b.key + str(int(b.t * 15.0) % int(b.frames)))
 		match b.mode:
 			Mode.LOB:
 				var k: float = b.t / b.life
@@ -167,6 +179,11 @@ func tick(dt: float) -> void:
 			if b.trail_t <= 0.0:
 				b.trail_t = 0.045
 				game.fx.burst("soul", s.position, 0.13, b.trail, 0.3, {rot = randf() * TAU, grow = -0.5, hold = 0.0})
+		if b.burst.is_valid():
+			if not game.grid.in_circle(s.position, b.r).is_empty():
+				b.burst.call(s.position)
+				_drop(i)
+			continue
 		var done := false
 		for e: Enemy in game.grid.in_circle(s.position, b.r):
 			if b.hits.has(e.uid) and b.t - float(b.hits[e.uid]) < b.hit_gap:
@@ -176,6 +193,9 @@ func tick(dt: float) -> void:
 			if b.slow > 0.0:
 				e.slow = b.slow
 				e.slow_mul = 0.6
+			if b.freeze > 0.0 and e.rank < Enemy.Rank.MINIBOSS and e.stun <= 0.0:
+				e.stun = b.freeze
+				game.fx.burst("", e.position - Vector2(0, 26), 0.42, Color(1, 1, 1, 0.9), b.freeze, {key = "spells/ice_spikes", grow = 0.08, hold = 0.7})
 			b.pierce -= 1
 			if b.pierce <= 0:
 				done = true

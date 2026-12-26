@@ -68,7 +68,6 @@ func _ready() -> void:
 	fx.floor_layer = floor_fx
 	spawner.game = self
 	build.rng.randomize()
-	build.weapons["mace"] = 1
 	build.base = Save.upgrade_bonus()
 	revives = roundi(build.stat("revive"))
 	player.setup(self, Save.skin)
@@ -102,8 +101,10 @@ func start_chapter(n: int) -> void:
 	hud.set_chapter(n)
 	Sfx.music("ch%d" % n)
 	if n > 1:
-		Art.forget("enemies/ch%d/" % (n - 1))
+		Art.forget("foes/")
+		Art.forget("miniboss/")
 		Art.forget("boss/ch%d/" % (n - 1))
+	Art.warm(Spawner.pictures(n))
 
 
 func _process(delta: float) -> void:
@@ -120,6 +121,7 @@ func _process(delta: float) -> void:
 		pilot.on_frame()
 	else:
 		tick(dt)
+	Art.collect()
 	hud.refresh(dt)
 	shadows.queue_redraw()
 	overlay.queue_redraw()
@@ -262,7 +264,7 @@ func _kill(e: Enemy) -> void:
 	if e.rank == Enemy.Rank.BOSS:
 		_on_boss_dead(e)
 		return
-	e.start_dying(0.32 if e.rank == Enemy.Rank.NORMAL else 0.9)
+	e.start_dying(0.5 if e.rank == Enemy.Rank.NORMAL else 1.0)
 	_dying.append(e)
 	if e.info.has("death"):
 		if e.info.death == "split" and e.rank == Enemy.Rank.NORMAL and e._size > e.info.s * 0.75:

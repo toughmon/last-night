@@ -17,6 +17,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/debug/tour.gd").new())
 	elif _pilot_args.has("hero"):
 		add_child(load("res://scripts/debug/hero_sheet.gd").new(_pilot_args))
+	elif _pilot_args.has("foes"):
+		add_child(load("res://scripts/debug/foe_sheet.gd").new(_pilot_args))
 	elif _pilot_args.has("test"):
 		add_child(load("res://scripts/debug/tests.gd").new())
 	elif _pilot_args.has("autoplay"):

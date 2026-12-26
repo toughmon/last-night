@@ -23,13 +23,14 @@ float noise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
-vec4 actor(vec4 c, vec2 uv) {
+// `at` is in texture pixels, so that single pictures and strips burn alike.
+vec4 actor(vec4 c, vec2 at) {
 	c.rgb = c.rgb * (1.0 + lift) + lift * 0.035;
 	float grey = dot(c.rgb, vec3(0.3, 0.59, 0.11));
 	c.rgb = mix(c.rgb, tint.rgb * (0.35 + grey * 1.3), tint.a);
 	c.rgb = mix(c.rgb, vec3(1.0, 0.96, 0.9), flash);
 	if (dissolve > 0.0) {
-		float n = noise(uv * 14.0) * 0.7 + noise(uv * 37.0) * 0.3;
+		float n = noise(at / 15.0) * 0.7 + noise(at / 5.6) * 0.3;
 		float edge = dissolve * 1.15 - n;
 		c.a *= 1.0 - smoothstep(0.0, 0.06, edge);
 		c.rgb = mix(c.rgb, vec3(0.75, 0.32, 0.16), smoothstep(-0.10, 0.0, edge) * 0.8);

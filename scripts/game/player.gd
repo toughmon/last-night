@@ -100,9 +100,8 @@ func _animate(dt: float) -> void:
 
 ## The mace falls in a moment; draw it back towards the foe.
 func wind_up(dir: Vector2) -> void:
-	if not rig.busy():
-		_face(dir)
-		rig.wind_up()
+	_face(dir)
+	rig.wind_up()
 
 
 func swing(dir: Vector2) -> void:

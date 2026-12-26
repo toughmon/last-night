@@ -35,16 +35,16 @@ func compose() -> void:
 	box.size = Vector2(620, 514)
 	stage.add_child(box)
 	text("무기별 피해", Vector2(0, 500), Vector2(720, 36), 25, Ui.GOLD, Ui.HEAVY)
-	var ids: Array = result.weapons.keys()
+	var ids: Array = result.weapons.keys() + ["melee"]
 	ids.sort_custom(func(a: String, b: String) -> bool: return result.damage.get(a, 0.0) > result.damage.get(b, 0.0))
-	var top: float = maxf(1.0, result.damage.get(ids[0], 0.0)) if not ids.is_empty() else 1.0
+	var top: float = maxf(1.0, result.damage.get(ids[0], 0.0))
 	for i in ids.size():
-		var y := 548.0 + i * 86.0
-		var icon := Ui.picture(Db.weapon_icon(ids[i], result.weapons[ids[i]]), Vector2(70, 74))
+		var y := 546.0 + i * 74.0
+		var icon := Ui.picture(Art.tex(Db.MELEE.icon) if ids[i] == "melee" else Db.weapon_icon(ids[i], result.weapons[ids[i]]), Vector2(64, 68))
 		icon.position = Vector2(82, y)
 		stage.add_child(icon)
 		var amount: float = result.damage.get(ids[i], 0.0)
-		text(Db.weapon_name(ids[i], result.weapons[ids[i]]), Vector2(170, y + 2), Vector2(300, 36), 24, Ui.PARCHMENT, Ui.HEAVY, HORIZONTAL_ALIGNMENT_LEFT)
+		text(Db.MELEE.name if ids[i] == "melee" else Db.weapon_name(ids[i], result.weapons[ids[i]]), Vector2(170, y + 2), Vector2(300, 36), 24, Ui.PARCHMENT, Ui.HEAVY, HORIZONTAL_ALIGNMENT_LEFT)
 		text(Ui.commas(roundi(amount)), Vector2(440, y + 2), Vector2(190, 36), 24, Ui.PARCHMENT, Ui.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
 		var track := ColorRect.new()
 		track.color = Color(0.06, 0.045, 0.05)

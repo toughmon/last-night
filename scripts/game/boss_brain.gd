@@ -11,11 +11,13 @@ var info: Dictionary
 var awake := false
 var lean := 0.0
 var squash := 1.0
+var walked := 0.0           ## ground covered on foot during this tick
 
 var _is_boss: bool
 var _folder := ""
 var _wait := 1.8            ## until the next move
 var _busy := 0.0            ## standing still for a move
+var _walking := true
 var _dash := Vector2.ZERO
 var _dash_time := 0.0
 var _pose_time := 0.0
@@ -35,6 +37,7 @@ func _init(owner: Game, enemy: Enemy, data: Dictionary) -> void:
 
 func tick(dt: float) -> void:
 	_t += dt
+	walked = 0.0
 	squash = lerpf(squash, 1.0, minf(1.0, dt * 9.0))
 	lean = lerpf(lean, 0.0, minf(1.0, dt * 7.0))
 	for i in range(_queue.size() - 1, -1, -1):
@@ -63,11 +66,15 @@ func tick(dt: float) -> void:
 	if _wait <= 0.0:
 		_start_move()
 		return
-	if to.length() > body.radius + 40.0:
-		body.position += to.normalized() * body.speed * (1.25 if awake else 1.0) * body.slow_mul * dt
-		if _is_boss and not awake:
-			body.show_pose(_folder + ("move" if fmod(_t, 1.1) < 0.55 else "idle"))
-		lean = sin(_t * 5.0) * 0.03
+	# walk up to the player, then stand until they step away again
+	if to.length() > body.radius + (40.0 if _walking else 75.0):
+		_walking = true
+		walked = body.speed * (1.25 if awake else 1.0) * body.slow_mul * dt
+		body.position += to.normalized() * walked
+		body.show_pose(body.walk_key)
+	elif _walking:
+		_walking = false
+		_rest_pose()
 
 
 func after(seconds: float, act: Callable) -> void:
@@ -79,6 +86,7 @@ func _rest_pose() -> void:
 		body.show_pose(_folder + ("awakened" if awake else "idle"))
 	else:
 		body.show_pose("miniboss/" + body.kind)
+	_walking = false
 
 
 ## Wind-up and impact pictures. Once awakened the winged silhouette stays on.
@@ -100,15 +108,22 @@ func _act_pose(move: String, delay: float, hold := 0.5) -> void:
 					squash = 0.92)
 	else:
 		var key: String = info.poses.get(move, "")
+		if key == "":
+			# nobody painted this blow: the walking figure strikes it
+			body.show_pose(body.walk_key)
+			body.swing(delay - Enemy.STRUCK)
+			return
+		_rest_pose()
 		squash = 1.1
 		after(delay * 0.55, func() -> void:
-			if key != "" and body.alive:
+			if body.alive:
 				body.show_pose("miniboss/" + key)
 			squash = 0.9)
 
 
 func _awaken() -> void:
 	awake = true
+	body.walk_key += "_awake"
 	_queue.clear()
 	_busy = 1.5
 	_pose_time = 1.5
@@ -175,11 +190,11 @@ func _chain() -> void:
 		_mark("ring", body.position, 0.0, Vector2(1000, 1000), 1.7, 1.1, {fx = "sweep"})
 
 
-func _charge() -> void:
+func _charge(pose := "charge") -> void:
 	var dir := _to_player().normalized()
 	var delay := 0.8 if not awake else 0.62
 	var length := 640.0
-	_act_pose("charge", delay, 0.55)
+	_act_pose(pose, delay, 0.55)
 	_mark("line", body.position, dir.angle(), Vector2(150, length), delay, 1.2, {fx = "sweep", then = func() -> void:
 		_dash = dir * length * 0.9 / 0.3
 		_dash_time = 0.3
@@ -194,7 +209,7 @@ func _charge() -> void:
 
 
 func _dive() -> void:
-	_charge()
+	_charge("dive")
 
 
 func _cross() -> void:

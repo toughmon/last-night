@@ -94,14 +94,35 @@ func _toughness() -> float:
 	return Db.CHAPTERS[game.chapter].hp * (1.0 + 0.7 * clampf(game.time / Db.BOSS_TIME, 0.0, 1.0))
 
 
+static func strip(kind: String) -> String:
+	return "foes/ch%d/%s" % [Db.ENEMIES[kind].ch, kind]
+
+
+## The elites of the first chapter are drawn on a sheet of their own.
+static func elite_strip(kind: String) -> String:
+	return "foes/elite/" + kind if Db.ENEMIES[kind].ch == 1 else strip(kind)
+
+
+## Pictures that will be needed within the chapter.
+static func pictures(chapter: int) -> Array:
+	var info: Dictionary = Db.CHAPTERS[chapter]
+	var out: Array = []
+	for kind: String in info.order:
+		out.append(strip(kind))
+	for kind: String in info.order:
+		if elite_strip(kind) != strip(kind):
+			out.append(elite_strip(kind))
+	for m: Array in info.mini:
+		out.append("foes/mini/" + m[1])
+	out.append("foes/boss/ch%d" % chapter)
+	out.append("foes/boss/ch%d_awake" % chapter)
+	return out
+
+
 func spawn(kind: String, at: Vector2, scale_mul := 1.0, hp_mul := 1.0) -> Enemy:
 	var data: Dictionary = Db.ENEMIES[kind]
-	var key := "enemies/ch%d/%s" % [data.ch, kind]
 	var e := game.take_enemy()
-	if data.ch == 1:
-		e.setup(kind, data, Enemy.Rank.NORMAL, scale_mul * randf_range(0.95, 1.06), key + "_move", key + "_attack")
-	else:
-		e.setup(kind, data, Enemy.Rank.NORMAL, scale_mul * randf_range(0.95, 1.06), key)
+	e.setup(kind, data, Enemy.Rank.NORMAL, scale_mul * randf_range(0.95, 1.06), strip(kind))
 	e.position = at
 	e.max_hp = data.hp * _toughness() * hp_mul
 	e.hp = e.max_hp
@@ -120,9 +141,9 @@ func spawn_elite(kind: String, at: Vector2) -> Enemy:
 	var e := game.take_enemy()
 	if data.ch == 1:
 		# drawn on their own sheet, already about 1.5 times as large
-		e.setup(kind, data, Enemy.Rank.ELITE, 1.06, "elites/" + kind, "elites/%s_attack" % kind)
+		e.setup(kind, data, Enemy.Rank.ELITE, 1.06, elite_strip(kind))
 	else:
-		e.setup(kind, data, Enemy.Rank.ELITE, 1.65, "enemies/ch%d/%s" % [data.ch, kind])
+		e.setup(kind, data, Enemy.Rank.ELITE, 1.65, elite_strip(kind))
 	e.position = at
 	e.radius = data.r * 1.5
 	e.max_hp = maxf(data.hp, 24.0) * 11.0 * _toughness()
@@ -133,7 +154,7 @@ func spawn_elite(kind: String, at: Vector2) -> Enemy:
 	pool.shuffle()
 	for i in 1 + int(game.chapter >= 3):
 		Affixes.apply(e, pool[i])
-	e.show_pose(e._move_key, 1.0, true)      # size changed: stand on the new feet
+	e.stand()      # the size may have changed
 	game.enter(e)
 	return e
 
@@ -141,7 +162,7 @@ func spawn_elite(kind: String, at: Vector2) -> Enemy:
 func spawn_miniboss(id: String) -> Enemy:
 	var data: Dictionary = Db.MINIBOSSES[id]
 	var e := game.take_enemy()
-	e.setup(id, data, Enemy.Rank.MINIBOSS, 1.0, "miniboss/" + id)
+	e.setup(id, data, Enemy.Rank.MINIBOSS, 1.0, "foes/mini/" + id)
 	e.position = game.arena.clamp_inside(game.player.position + Vector2(0, -520).rotated(randf_range(-0.5, 0.5)))
 	e.max_hp = data.hp * _toughness()
 	e.hp = e.max_hp
@@ -156,7 +177,7 @@ func spawn_miniboss(id: String) -> Enemy:
 func spawn_boss() -> Enemy:
 	var data: Dictionary = Db.BOSSES[game.chapter]
 	var e := game.take_enemy()
-	e.setup("boss%d" % game.chapter, data, Enemy.Rank.BOSS, 1.0, "boss/ch%d/idle" % game.chapter)
+	e.setup("boss%d" % game.chapter, data, Enemy.Rank.BOSS, 1.0, "foes/boss/ch%d" % game.chapter)
 	e.position = game.arena.clamp_inside(game.player.position + Vector2(0, -430))
 	e.max_hp = data.hp * Db.CHAPTERS[game.chapter].hp
 	e.hp = e.max_hp

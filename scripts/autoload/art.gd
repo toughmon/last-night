@@ -1,11 +1,12 @@
 extends Node
 ## Lazy texture access for the sliced sprites. Keys are paths below
-## res://assets/sprites without extension, e.g. "enemies/ch1/shadow_imp".
+## res://assets/sprites without extension, e.g. "foes/ch1/shadow_imp".
 
 const ROOT := "res://assets/sprites/"
 
 var _manifest: Dictionary = {}
 var _cache: Dictionary = {}
+var _warming: Dictionary = {}
 
 
 func _enter_tree() -> void:
@@ -20,10 +21,36 @@ func has(key: String) -> bool:
 func tex(key: String) -> Texture2D:
 	var t: Texture2D = _cache.get(key)
 	if t == null:
-		t = load(ROOT + key + ".png")
+		if _warming.erase(key):
+			t = ResourceLoader.load_threaded_get(path(key))      # nearly here: wait for it
+		else:
+			t = load(path(key))
 		assert(t != null, "missing sprite: " + key)
 		_cache[key] = t
 	return t
+
+
+func path(key: String) -> String:
+	return ROOT + key + "." + _manifest[key].get("ext", "png")
+
+
+## Start loading in the background, so that a newcomer does not stall the fight.
+func warm(keys: Array) -> void:
+	for key: String in keys:
+		if has(key) and not _cache.has(key) and not _warming.has(key):
+			ResourceLoader.load_threaded_request(path(key))
+			_warming[key] = true
+
+
+## Collect what has arrived; called once per frame.
+func collect() -> void:
+	for key: String in _warming.keys():
+		if ResourceLoader.load_threaded_get_status(path(key)) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			var t := ResourceLoader.load_threaded_get(path(key)) as Texture2D
+			if t != null:
+				_cache[key] = t
+			_warming.erase(key)
+			return
 
 
 ## Everything the asset tools noted down about a picture.

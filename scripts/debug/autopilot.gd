@@ -86,7 +86,7 @@ func choose(choices: Array) -> Dictionary:
 			"weapon":
 				s += 3.0 if c.level > 1 else (2.5 if game.build.weapons.size() < 4 else 1.0)
 			"passive":
-				s += 2.8 if game.build.weapons.has(Db.partner_of(c.id)) and c.level == 1 else 1.6
+				s += 2.8 if Db.partners_of(c.id).any(func(w: String) -> bool: return game.build.weapons.has(w)) and c.level == 1 else 1.6
 		if s > best_score:
 			best_score = s
 			best = c

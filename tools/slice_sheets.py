@@ -268,7 +268,7 @@ def S(sheet, cols, rows, folder, names, height=None, scale=None, mode="solid", n
 SKINS = ["silver", "ash", "flooded", "rose", "frost", "raven"]
 BOSS_POSE = ["idle", "attack", "awakened"]
 BOSS_ACT = ["move", "windup", "impact", "special", "awakened_act", "defeat"]
-WEAPONS_A = ["mace", "crow", "lantern", "blood", "whip", "scythe"]
+WEAPONS_A = ["", "crow", "lantern", "blood", "whip", "scythe"]
 WEAPONS_B = ["crossbow", "holywater", "spear", "rune", "shield", "bell"]
 MONSTERS = {
     2: ["ash_wraith", "burnt_treant", "ember_imp", "ash_wolf", "scorched_crow", "charcoal_golem"],
@@ -277,6 +277,10 @@ MONSTERS = {
     5: ["frost_knight", "snow_wolf", "frost_gargoyle", "bell_golem", "frozen_crow", "dawn_wraith"],
 }
 CH1 = ["shadow_imp", "grave_serpent", "spear_wraith", "skeleton_knight", "plague_cultist", "stone_gargoyle"]
+
+# the bone mace of the sheets is no item: it is the hero's own blow and only
+# needs its first icon ("" skips a cell)
+skip = lambda pattern, names: [pattern.format(n) if n else "" for n in names]
 
 SHEETS = [
     # hero: every sheet is scaled so that the standing body is ~300 px tall
@@ -287,7 +291,7 @@ SHEETS = [
     S("hero-skins-attack", 3, 2, "hero/skins", [f"{s}_attack" for s in SKINS], scale=0.55, noise=0.8, gamma=0.84),
     S("hero-legendary-sheet", 3, 2, "hero/eclipse", ["idle_crow", "idle", "side", "back", "attack", "hit"], scale=0.52, noise=1.1, gamma=0.78),
     S("hero-legendary-action", 3, 2, "hero/eclipse", ["walk", "windup", "swing", "ultimate", "hurt", "dead"], scale=0.52, noise=1.2, gamma=0.78),
-    S("hero-legendary-set", 3, 2, "hero/eclipse", ["crow", "crow_fly", "crow_dive", "mace", "lantern", "scythe"], scale=0.4, gamma=0.8, haze=26),
+    S("hero-legendary-set", 3, 2, "hero/eclipse", ["crow", "crow_fly", "crow_dive", "", "lantern", "scythe"], scale=0.4, gamma=0.8, haze=26),
     S("crow-skins-sheet", 3, 2, "crow", SKINS, scale=0.26, noise=0.8, gamma=0.84),
     # large figures for menus ("" skips a cell)
     S("hero-sheet", 3, 2, "portrait", ["default"] + [""] * 5, scale=1.0, noise=0.9, gamma=0.78, whole_head=("default",)),
@@ -308,7 +312,7 @@ SHEETS = [
     *[S(f"chapter{c}-boss", 3, 1, f"boss/ch{c}", BOSS_POSE, scale=0.6, gamma=0.8, haze=22) for c in (2, 3, 4, 5)],
     *[S(f"chapter{c}-boss-action", 3, 2, f"boss/ch{c}", BOSS_ACT, scale=0.86, gamma=0.8, haze=22) for c in (2, 3, 4, 5)],
     # weapons, effects, items
-    S("evolved-weapons-sheet", 3, 2, "weapons", [f"{w}_evolved" for w in WEAPONS_A], stands=False, scale=0.5, haze=34),
+    S("evolved-weapons-sheet", 3, 2, "weapons", skip("{}_evolved", WEAPONS_A), stands=False, scale=0.5, haze=34),
     S("evolved-weapons-sheet-2", 3, 2, "weapons", [f"{w}_evolved" for w in WEAPONS_B], stands=False, scale=0.5, haze=34),
     S("weapon-effects-sheet", 3, 2, "effects", ["silver_bolt", "water_splash", "bone_burst", "storm_bolt", "skull_ring", "bell_wave"], scale=0.6, mode="glow", noise=0.3),
     S("effects-sheet", 4, 3, "effects", ["slash", "bone_shards", "feather_swirl", "holy_light", "blood_hit", "poison_cloud", "lightning", "soul", "levelup_ring", "shock_ring", "gem_burst", "heal"], stands=False, scale=0.6,
@@ -319,7 +323,7 @@ SHEETS = [
       glow={"summon_circle"}),
     S("telegraph-sheet", 4, 2, "telegraph", ["circle", "ring", "fan", "line", "cross", "triple", "spiral", "checker"], scale=1.0, mode="telegraph", gamma=1),
     # framed icons keep their dark panel, only the outside is cut
-    S("weapon-evolution-icons", 6, 3, "icons", [f"{w}_{i}" for i in (1, 2, 3) for w in WEAPONS_A], mode="icon", height=160, gamma=0.8, xcuts=[416, 715, 1013, 1312, 1614], ycuts=[354, 729]),
+    S("weapon-evolution-icons", 6, 3, "icons", ["mace_1"] + [n for i in (1, 2, 3) for n in skip("{}_%d" % i, WEAPONS_A)][1:], mode="icon", height=160, gamma=0.8, xcuts=[416, 715, 1013, 1312, 1614], ycuts=[354, 729]),
     S("weapon-evolution-icons-2", 6, 3, "icons", [f"{w}_{i}" for i in (1, 2, 3) for w in WEAPONS_B], mode="icon", height=160, gamma=0.8, xcuts=[416, 715, 1013, 1312, 1614], ycuts=[411, 847]),
     S("passive-icons", 4, 3, "icons", ["boots", "armor", "magnet", "hourglass", "whetstone", "clover", "purse", "heart", "fangs", "monocle", "scroll", "thorns"], mode="icon", height=160, gamma=0.8, xcuts=[567, 1017, 1463], ycuts=[700, 1125]),
     S("elite-affix-icons", 4, 3, "icons/affix", ["swift", "armored", "split", "vampiric", "explosive", "poison", "frost", "lightning", "summoner", "reflect", "giant", "regen"], mode="icon", height=128, gamma=0.86),
@@ -411,7 +415,6 @@ def lift_from_icons(manifest):
     framed level-1 icons: everything clearly brighter than the leather panel."""
     # name: (sheet, centre x, y0, y1 of the panel interior, half width, threshold)
     items = {
-        "mace_1": ("weapon-evolution-icons", 264, 76, 296, 108, 26),
         "blood_1": ("weapon-evolution-icons", 1161, 76, 296, 90, 22),
         "scythe_1": ("weapon-evolution-icons", 1766, 74, 298, 108, 24),
         "crossbow_1": ("weapon-evolution-icons-2", 266, 88, 342, 108, 22),

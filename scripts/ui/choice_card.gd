@@ -51,7 +51,7 @@ func build(c: Dictionary, owned: Build) -> void:
 	var icon := Ui.picture(icon_of(c), Vector2(112, 116))
 	icon.position = Vector2(59, 92)
 	add_child(icon)
-	var tag := "새 무기" if c.kind == "weapon" and c.level == 1 else ("새 유물" if c.kind == "passive" and c.level == 1 else "Lv.%d" % c.level)
+	var tag := ("새 근거리 무기" if Build.is_close(c.id) else "새 원거리 무기") if c.kind == "weapon" and c.level == 1 else ("새 유물" if c.kind == "passive" and c.level == 1 else "Lv.%d" % c.level)
 	if evolve:
 		tag = "최종 진화"
 	elif c.level == 0:
@@ -88,26 +88,24 @@ func build(c: Dictionary, owned: Build) -> void:
 	add_child(hit)
 
 
-## Shows the partner needed for the final evolution.
+## Shows the partner needed for the final evolution; a relic can have two.
 func _hint(c: Dictionary, owned: Build) -> void:
-	var partner := ""
-	var tex: Texture2D
-	var have := false
+	var partners: Array = []        # [picture, already owned]
 	if c.kind == "weapon":
-		partner = Db.WEAPONS[c.id].pair
-		tex = Db.passive_icon(partner)
-		have = owned.passives.has(partner)
+		var id: String = Db.WEAPONS[c.id].pair
+		partners.append([Db.passive_icon(id), owned.passives.has(id)])
 	elif c.kind == "passive":
-		partner = Db.partner_of(c.id)
-		tex = Db.weapon_icon(partner, 1)
-		have = owned.weapons.has(partner)
-	if partner == "":
+		for id: String in Db.partners_of(c.id):
+			partners.append([Db.weapon_icon(id, 1), owned.weapons.has(id)])
+	if partners.is_empty():
 		return
-	var l := Ui.label("진화 짝", 16, Ui.GOLD if have else Ui.DIM)
-	l.position = Vector2(38, 382)
+	var ready := partners.any(func(p: Array) -> bool: return p[1])
+	var l := Ui.label("진화 짝", 16, Ui.GOLD if ready else Ui.DIM)
+	l.position = Vector2(34 if partners.size() == 1 else 22, 382)
 	l.size = Vector2(80, 36)
 	add_child(l)
-	var p := Ui.picture(tex, Vector2(48, 48))
-	p.position = Vector2(126, 376)
-	p.modulate = Color.WHITE if have else Color(0.55, 0.52, 0.55)
-	add_child(p)
+	for i in partners.size():
+		var p := Ui.picture(partners[i][0], Vector2(48, 48))
+		p.position = Vector2(126 if partners.size() == 1 else 100 + i * 52, 376)
+		p.modulate = Color.WHITE if partners[i][1] else Color(0.55, 0.52, 0.55)
+		add_child(p)

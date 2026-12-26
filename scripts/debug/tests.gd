@@ -1,15 +1,26 @@
 extends Node
 ## Rule checks for the whole game. Every group is independent:
 ##   godot --headless --path . -- --test=all --profile=C:/tmp/test.json
-##   groups: gacha, build, save, content, input, flow, hero, upgrade
+##   groups: gacha, build, save, content, input, flow, hero, upgrade, foes
 
 var _ok := 0
 var _bad := 0
 var _main: Node
+var _watch := Watch.new()
+
+
+## A script error ends a group early without a failed check: count it as one.
+class Watch extends Logger:
+	var errors := 0
+
+	func _log_error(_f: String, _file: String, _line: int, _code: String, _why: String, _edit: bool, type: int, _trace: Array[ScriptBacktrace]) -> void:
+		if type == ERROR_TYPE_SCRIPT:
+			errors += 1
 
 
 func _ready() -> void:
 	_main = get_parent()
+	OS.add_logger(_watch)
 	if Save.path == Save.PATH:
 		push_error("Refusing to run without --profile=<file>: tests would overwrite the real save.")
 		get_tree().quit(2)
@@ -22,9 +33,10 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--test="):
 			which = arg.trim_prefix("--test=")
-	for group: String in ["gacha", "build", "save", "content", "input", "flow", "hero", "upgrade"]:
+	for group: String in ["gacha", "build", "save", "content", "input", "flow", "hero", "upgrade", "foes"]:
 		if which == "all" or which == group:
 			await call("_test_" + group)
+	check("no script errors", _watch.errors == 0, _watch.errors)
 	print("TESTS %s: %d passed, %d failed" % [which, _ok, _bad])
 	get_tree().quit(1 if _bad > 0 else 0)
 
@@ -111,18 +123,43 @@ func _test_build() -> void:
 		b.passives[w.pair] = 1
 		var got := b.open_chest(1)
 		check(id + " evolves from a chest", got[0].kind == "evolve" and b.weapons[id] == 7)
-		check(id + " partner link is mutual", Db.partner_of(w.pair) == id)
+		check(id + " partner link is mutual", Db.partners_of(w.pair).has(id))
 		for field: String in w:
 			if w[field] is Array and field != "names":
 				check("%s.%s has seven levels" % [id, field], w[field].size() == 7, w[field].size())
 	var partners: Dictionary = {}
 	for id: String in Db.WEAPONS:
 		partners[Db.WEAPONS[id].pair] = true
-	check("twelve weapons use twelve different partners", Db.WEAPONS.size() == 12 and partners.size() == 12 and Db.PASSIVES.size() == 12)
+	check("fifteen weapons, and every passive evolves one or two of them", Db.WEAPONS.size() == 15 and partners.size() == Db.PASSIVES.size()
+		and Db.PASSIVES.keys().all(func(p: String) -> bool: return Db.partners_of(p).size() in [1, 2]))
+	check("the mace is no item", not Db.WEAPONS.has("mace") and Art.has(Db.MELEE.icon))
+	# close and distant weapons come up equally often; the shield is not a rarity
+	var close := 0
+	var distant := 0
+	var shield := 0
+	for s in 2000:
+		var b := Build.new()
+		b.rng.seed = s
+		var met := false
+		for lv in 12:
+			var offers := b.roll(3)
+			var kinds := {}
+			for o: Dictionary in offers:
+				if o.kind == "weapon" and o.level == 1:
+					kinds[Build.is_close(o.id)] = true
+					close += int(Build.is_close(o.id))
+					distant += int(not Build.is_close(o.id))
+					met = met or o.id == "shield"
+			if lv == 0 and kinds.size() < 2:
+				check("the first choice holds a close and a distant weapon", false, offers)
+			b.apply(offers[b.rng.randi() % offers.size()])
+		shield += int(met)
+	print("SHIELD offered within 12 levels in %.0f%% of runs; new weapons close %d, distant %d" % [shield / 20.0, close, distant])
+	check("close weapons are offered about as often", absf(float(close) / (close + distant) - 0.5) < 0.1, [close, distant])
+	check("the shield comes up in most runs", shield > 1500, shield)
 	for s in 300:
 		var b := Build.new()
 		b.rng.seed = s
-		b.weapons.mace = 1
 		for lv in 70:
 			var offers := b.roll(3)
 			var seen: Dictionary = {}
@@ -175,6 +212,10 @@ func _test_content() -> void:
 	var need: Array = []
 	for id: String in Db.WEAPONS:
 		need.append_array(["icons/%s_1" % id, "icons/%s_2" % id, "icons/%s_3" % id])
+	for strip: Array in [["fireball", 4], ["fireskull", 4], ["meteor", 4], ["flame", 4], ["blast", 7]]:
+		for i in int(strip[1]):
+			need.append("spells/%s_%d" % [strip[0], i])
+	need.append_array(["spells/shard", "spells/ice_spikes"])
 	for id: String in Db.PASSIVES:
 		need.append("icons/" + id)
 	for id: String in Db.PICKUPS:
@@ -182,7 +223,13 @@ func _test_content() -> void:
 	for id: String in Db.AFFIXES:
 		need.append("icons/affix/" + id)
 	for id: String in Db.ENEMIES:
-		need.append("enemies/ch%d/%s" % [Db.ENEMIES[id].ch, id])
+		need.append(Spawner.strip(id))
+		need.append(Spawner.elite_strip(id))
+	for id: String in Db.MINIBOSSES:
+		need.append("miniboss/" + id)
+		need.append("foes/mini/" + id)
+		for move: String in Db.MINIBOSSES[id].poses:
+			need.append("miniboss/" + Db.MINIBOSSES[id].poses[move])
 	for id: String in Db.SKINS:
 		need.append("portrait/" + id)
 		if id != "default":
@@ -253,6 +300,43 @@ func _test_content() -> void:
 				game.spawner.spawn("frost_knight", game.player.position + Vector2.from_angle(TAU * i / 8.0) * 90.0)
 			_ticks(game, 6.0)
 			check("%s level %d deals damage" % [id, lv], game.damage_by.get(id, 0.0) > 0.0)
+	# the nearest foe is found at any distance, also right next to a shot
+	for reach: float in [20.0, 60.0, 150.0, 500.0]:
+		for e: Enemy in game.enemies.duplicate():
+			game._recycle(e)
+			game.enemies.erase(e)
+		var lone := game.spawner.spawn("frost_knight", game.player.position + Vector2(reach * 0.8, 0))
+		game.grid.rebuild(game.enemies)
+		check("nearest foe within %d is found, none beyond" % reach, game.grid.nearest(game.player.position, reach) == lone and game.grid.nearest(game.player.position, reach * 0.7) == null)
+	# what makes the four spells different
+	var place := game.player.position
+	game.build.passives = {}
+	for trial: Array in [["fireball", 1, 300.0], ["chain", 1, 300.0], ["frost", 1, 300.0], ["meteor", 3, 300.0]]:
+		for e: Enemy in game.enemies.duplicate():
+			game._recycle(e)
+			game.enemies.erase(e)
+		game.shots.clear()
+		game.zones.clear()
+		game.build.weapons = {trial[0]: trial[1]}
+		game.damage_by.clear()
+		var row: Array = []
+		for i in 4:
+			var e := game.spawner.spawn("frost_knight", place + Vector2(trial[2] + i * 34.0, 0))
+			e.max_hp = 1.0e6
+			e.hp = e.max_hp
+			row.append(e)
+		for i in 150:
+			for k in 4:
+				row[k].position = place + Vector2(trial[2] + k * 34.0, 0)
+			game.player.position = place
+			game.player.invuln = 9.0
+			game.tick(1.0 / 60.0)
+		var hurt := row.filter(func(e: Enemy) -> bool: return e.hp < e.max_hp).size()
+		check("%s reaches several foes from afar" % trial[0], hurt >= 2 and game.damage_by.get(trial[0], 0.0) > 0.0, [hurt, game.damage_by])
+		if trial[0] == "frost":
+			check("frost slows", row.any(func(e: Enemy) -> bool: return e.slow > 0.0))
+		if trial[0] == "meteor":
+			check("the crater burns, and only the horde", game.zones._live.any(func(z: Dictionary) -> bool: return z.look == "blaze" and not z.hostile and z.weapon == "meteor"))
 	for shape: String in ["circle", "ring", "fan", "line", "cross", "triple", "spiral", "checker"]:
 		game.telegraphs.clear()
 		var at := game.arena.center
@@ -355,7 +439,7 @@ func _test_input() -> void:
 	var card: Control = _main.find_children("*", "ChoiceCard", true, false)[0]
 	await _click(card.get_global_rect().get_center())
 	var owned := game.build.weapons.size() + game.build.passives.size()
-	check("a card gives its upgrade and play goes on", not get_tree().paused and (owned == 2 or game.build.weapons.mace == 2), [owned, game.build.weapons])
+	check("a card gives its upgrade and play goes on", not get_tree().paused and owned == 1, [owned, game.build.weapons])
 
 	# the real road to chapter 2: boss falls, chest window, curtain
 	game.time = Db.BOSS_TIME - 0.05
@@ -410,7 +494,7 @@ func _close(game: Game) -> void:
 func _test_flow() -> void:
 	_fresh()
 	var game := await _new_game()
-	game.build.weapons = {mace = 6, rune = 3}
+	game.build.weapons = {fireball = 6, rune = 3}
 	game.level = 12
 	for n in range(1, 6):
 		check("chapter %d begins" % n, game.chapter == n and game.state == Game.State.PLAY, [game.chapter, game.state])
@@ -431,7 +515,7 @@ func _test_flow() -> void:
 				if game.chapter == n + 1:
 					break
 			check("chapter %d follows" % (n + 1), game.chapter == n + 1 and game.enemies.size() < 10)
-			check("level, weapons and health carry over", game.level >= level and game.build.weapons.mace >= 6 and game.player.hp >= hp_before - 0.01, [hp_before, game.player.hp])
+			check("level, weapons and health carry over", game.level >= level and game.build.weapons.fireball >= 6 and game.player.hp >= hp_before - 0.01, [hp_before, game.player.hp])
 		else:
 			check("the last boss ends the run", game.state == Game.State.WON)
 	var earned := game.stones
@@ -512,15 +596,20 @@ func _test_hero() -> void:
 			if not poses.has(pose):
 				poses.append(pose)
 		check(skin + ": draws back, strikes and recovers", poses.size() >= 2 and time > 0.3 and time < 0.6, [poses, time])
+		rig.flare(Color.ORANGE)
+		var lit := 0
+		for i in 40:
+			rig.tick(DT, Vector2.ZERO)
+			lit += int(rig._glow.visible)
+		check(skin + ": the lantern flares and goes out", lit >= 12 and not rig._glow.visible, lit)
 		rig.free()
 
-	# the animation must not change how often the mace hits
+	# the hero strikes from the first second, without any item
 	var game := await _new_game()
 	game.spawner._elites.clear()
 	game.spawner._minis.clear()
 	game.spawner.boss_out = true
-	game.build.weapons = {mace = 1}
-	game.build.passives = {}
+	check("a run begins with the mace in hand and five empty slots", game.build.weapons.is_empty() and Db.MAX_WEAPONS == 5)
 	var foe := game.spawner.spawn("frost_knight", game.player.position + Vector2(60, 0))
 	foe.max_hp = 1.0e9
 	foe.hp = foe.max_hp
@@ -535,9 +624,32 @@ func _test_hero() -> void:
 		if rig._act == HeroRig.Act.STRIKE and before != HeroRig.Act.STRIKE:
 			hits += 1
 			drawn += int(before == HeroRig.Act.WINDUP)
-	var expected := 20.0 / float(Db.WEAPONS.mace.cd[0])
+	var expected: float = 20.0 / Db.MELEE.cd
 	check("the mace keeps its pace", absf(hits - expected) <= 1.5, [hits, expected])
-	check("every blow is drawn back first", drawn >= hits - 1, [drawn, hits])
+	check("every blow is drawn back first", drawn == hits, [drawn, hits])
+	check("the blows hurt", game.damage_by.get("melee", 0.0) > hits * Db.MELEE.dmg * 0.6, game.damage_by)
+	# and keeps doing so with a full set of items
+	game.build.weapons = {fireball = 6, chain = 6, shield = 6, whip = 6, bell = 6}
+	hits = 0
+	for i in 600:
+		foe.position = game.player.position + Vector2(60, 0)
+		game.player.hp = game.player.max_hp
+		var before := rig._act
+		game.tick(DT)
+		hits += int(rig._act == HeroRig.Act.STRIKE and before != HeroRig.Act.STRIKE)
+	check("items do not get in the way of the mace", hits >= 9, hits)
+	var weak := game.arsenal.melee_damage()
+	var short := game.arsenal.melee_reach()
+	game.level = 30
+	check("the mace grows with the level", game.arsenal.melee_damage() > weak * 2.0 and game.arsenal.melee_reach() > short, [weak, game.arsenal.melee_damage()])
+	# out of reach: no swinging at the air
+	game.build.weapons = {}
+	var idle := 0
+	for i in 120:
+		foe.position = game.player.position + Vector2(420, 0)
+		game.tick(DT)
+		idle += int(i > 40 and rig.busy())
+	check("no blows at the empty air", idle == 0, idle)
 	game.queue_free()
 	await get_tree().process_frame
 
@@ -586,14 +698,14 @@ func _test_upgrade() -> void:
 	# in a run
 	_fresh()
 	var game := await _new_game()
-	var plain := {hp = game.player.max_hp, reach = game.player.pickup_radius(), dmg = game.arsenal._dmg("mace", 0)}
+	var plain := {hp = game.player.max_hp, reach = game.player.pickup_radius(), dmg = game.arsenal._dmg("fireball", 0)}
 	check("no upgrades, no bonus", is_equal_approx(plain.hp, Db.PLAYER.hp) and game.revives == 0)
 	await _close(game)
 	for id: String in Db.UPGRADES:
 		Save.upgrades[id] = Db.UPGRADES[id].max
 	game = await _new_game()
 	check("health grows", is_equal_approx(game.player.max_hp, plain.hp * 1.5) and is_equal_approx(game.player.hp, game.player.max_hp), game.player.max_hp)
-	check("damage grows", is_equal_approx(game.arsenal._dmg("mace", 0), plain.dmg * 1.4))
+	check("damage grows", is_equal_approx(game.arsenal._dmg("fireball", 0), plain.dmg * 1.4))
 	check("reach grows", is_equal_approx(game.player.pickup_radius(), plain.reach * 1.5))
 	game.spawner._elites.clear()
 	game.player.hp = 50.0
@@ -654,7 +766,7 @@ func _test_upgrade() -> void:
 	# on screen: result, shop, title
 	_fresh()
 	Save.gold = 250
-	_main._on_run_ended({cleared = false, chapter = 1, time = 60.0, kills = 10, level = 2, stones = 110, gold = 250, damage = {mace = 10.0}, weapons = {mace = 1}, passives = {}})
+	_main._on_run_ended({cleared = false, chapter = 1, time = 60.0, kills = 10, level = 2, stones = 110, gold = 250, damage = {fireball = 10.0}, weapons = {fireball = 1}, passives = {}})
 	await get_tree().process_frame
 	await _press("능력 강화")
 	check("the result screen leads to the upgrades", _main._screen is UpgradeScreen)
@@ -664,3 +776,187 @@ func _test_upgrade() -> void:
 	await _press("뒤로")
 	check("back leads to the title", _main._screen is TitleScreen and _main._screen._gold.text == "금화 150", _main._screen)
 	DirAccess.remove_absolute(Save.path)
+
+
+# ------------------------------------------------------------------------ foes
+## Alone with one creature: nobody else spawns, the hero cannot die.
+func _lone(game: Game, make: Callable) -> Enemy:
+	game.start_chapter(game.chapter)
+	game.time = 1.0
+	game.spawner._elites.clear()
+	game.spawner._minis.clear()
+	game.spawner._swarms.clear()
+	game.spawner._debt = -9999.0
+	game.build.weapons.clear()
+	game.arsenal.armed = false
+	var e: Enemy = make.call()
+	e.max_hp = 1e9
+	e.hp = 1e9
+	return e
+
+
+func _test_foes() -> void:
+	# the strips themselves
+	for n in range(1, 6):
+		for key: String in Spawner.pictures(n):
+			if not Art.has(key):
+				check("strip " + key, false)
+				continue
+			var m: Dictionary = Art.info(key)
+			var boss := key.begins_with("foes/boss/")
+			var frames := int(m.walk) + int(m.hit) + int(m.fall)
+			var size := Art.tex(key).get_size()
+			check(key + " fills its sheet", size == Vector2(m.size[0] * m.cols, m.size[1] * m.rows), size)
+			check(key + " has room for its frames", frames <= int(m.cols) * int(m.rows) and m.walk == 10, frames)
+			check(key + " covers ground", m.stride > 20.0 and m.tall > 40.0 and m.scale > 0.3)
+			check(key + " stands inside its frame", Rect2(Vector2.ZERO, Vector2(m.size[0], m.size[1])).has_point(Art.anchor(key)))
+			check(key + " can fall", boss or m.fall == 4)
+	for id: String in Db.MINIBOSSES:
+		var painted: Dictionary = Db.MINIBOSSES[id].poses
+		var all_painted: bool = Db.MINIBOSSES[id].moves.all(func(v: String) -> bool: return painted.has(v))
+		check(id + " has a picture for every blow", all_painted or Art.info("foes/mini/" + id).hit == 6)
+
+	var game := await _new_game()
+	# the walk follows the ground covered
+	for kind: String in ["skeleton_knight", "ash_wolf", "charcoal_golem"]:
+		var e := _lone(game, func() -> Enemy: return game.spawner.spawn(kind, game.player.position + Vector2(600, 0)))
+		var from := e.position
+		var cycles := 0.0
+		var seen := {}
+		for i in 60:
+			var c := e._cycle
+			game.tick(1.0 / 60.0)
+			cycles += fposmod(e._cycle - c, 1.0)
+			seen[e.frame] = true
+		var steps := from.distance_to(e.position) / (float(Art.info(e.walk_key).stride) * e._size)
+		check(kind + " does not slide", cycles <= steps * 1.05 and cycles >= steps * 0.72, [cycles, steps])
+		check(kind + " moves its legs", seen.size() >= 4, seen.keys())
+		check(kind + " looks where it goes", e.scale.x < 0.0 and e.rotation == 0.0)
+		# frozen in place
+		game.freeze_time = 9.0
+		game.tick(1.0 / 60.0)
+		var still := e.frame
+		var moved := false
+		for i in 30:
+			game.tick(1.0 / 60.0)
+			moved = moved or e.frame != still
+		check(kind + " stands still when frozen", not moved)
+		game.freeze_time = 0.0
+		# and hits when it gets there
+		e.position = game.player.position + Vector2(70, 0)
+		e.lunging = 0
+		e.state_time = 9.0
+		seen.clear()
+		for i in 60:
+			game.tick(1.0 / 60.0)
+			seen[e.frame - 10] = true
+		check(kind + " strikes up close", range(6).all(func(f: int) -> bool: return seen.has(f)), seen.keys())
+		# the collapse plays to its end before the corpse is gone
+		e.hp = 1.0
+		game.strike(e, 1e6, "fireball", game.player.position, 0.0)
+		seen.clear()
+		for i in 40:
+			if not e.visible:
+				break
+			seen[e.frame] = true
+			game.tick(1.0 / 60.0)
+		check(kind + " collapses", range(16, 20).all(func(f: int) -> bool: return seen.has(f)), seen.keys())
+		check(kind + " is gone afterwards", not e.visible)
+
+	# hovering and crawling things keep moving on the spot
+	for kind: String in Db.ENEMIES:
+		if float(Art.info(Spawner.strip(kind)).beat) <= 0.0:
+			continue
+		var e := _lone(game, func() -> Enemy: return game.spawner.spawn(kind, game.player.position + Vector2(300, 0)))
+		var seen := {}
+		for i in 90:
+			e.speed = 0.0
+			game.tick(1.0 / 60.0)
+			seen[e.frame] = true
+		check(kind + " never freezes", seen.size() >= 5, seen.size())
+
+	# shooters release at the right moment
+	for kind: String in Db.ENEMIES:
+		if Db.ENEMIES[kind].get("ai", "") != "shoot":
+			continue
+		var e := _lone(game, func() -> Enemy: return game.spawner.spawn(kind, game.player.position + Vector2(360, 0)))
+		e.shot_cd = 0.8
+		var at := -1
+		for i in 90:
+			var before := e.shot_cd
+			game.tick(1.0 / 60.0)
+			if e.shot_cd > before:
+				at = e.frame - 10
+				break
+		check(kind + " lets go with the arm out", at in [2, 3], at)
+	# leapers crouch first, strike in the air
+	for kind: String in Db.ENEMIES:
+		if Db.ENEMIES[kind].get("ai", "") != "lunge":
+			continue
+		var e := _lone(game, func() -> Enemy: return game.spawner.spawn(kind, game.player.position + Vector2(180, 0)))
+		e.state_time = 9.0
+		var crouch := {}
+		var leap := {}
+		for i in 60:
+			game.tick(1.0 / 60.0)
+			if e.lunging == 1:
+				crouch[e.frame - 10] = true
+			elif e.lunging == 2:
+				leap[e.frame - 10] = true
+		check(kind + " crouches before the leap", crouch.has(1) and not crouch.has(3), crouch.keys())
+		check(kind + " strikes in the leap", leap.has(3) and not leap.has(0), leap.keys())
+
+	# size changes keep the feet on the ground and the bar above the head
+	for scale_up: float in [0.62, 1.0, 1.65]:
+		var e := _lone(game, func() -> Enemy: return game.spawner.spawn("ash_wolf", game.player.position + Vector2(500, 0), scale_up))
+		var foot := e.position + (Art.anchor(e._key) + e.offset) * e.scale
+		check("feet touch the ground at %.2f" % scale_up, foot.distance_to(e.position) < e.radius, foot - e.position)
+		check("head and chest are in place at %.2f" % scale_up, e.top_y() < e.body_center().y and e.body_center().y < e.position.y)
+
+	# bosses walk in frames, strike in painted poses, and awaken into other legs
+	for n in range(1, 6):
+		game.chapter = n
+		var e := _lone(game, func() -> Enemy: return game.spawner.spawn_boss())
+		e.position = game.player.position + Vector2(700, 0)
+		e.brain._wait = 9.0
+		var seen := {}
+		for i in 60:
+			game.tick(1.0 / 60.0)
+			seen[e.frame] = true
+		check("boss %d walks" % n, e._key == "foes/boss/ch%d" % n and seen.size() >= 4, [e._key, seen.size()])
+		e.position = game.player.position + Vector2(20, 0)
+		game.tick(1.0 / 60.0)
+		check("boss %d stands when close" % n, e._key == "boss/ch%d/idle" % n and e.hframes == 1, e._key)
+		e.brain._wait = 0.0
+		_ticks(game, 0.1)
+		check("boss %d winds up" % n, e._key == "boss/ch%d/windup" % n, e._key)
+		e.hp = e.max_hp * 0.3
+		_ticks(game, 0.1)
+		check("boss %d awakens" % n, e._key == "boss/ch%d/awakened_act" % n, e._key)
+		e.position = game.player.position + Vector2(700, 0)
+		e.brain._busy = 0.0
+		e.brain._pose_time = 0.0
+		e.brain._wait = 9.0
+		_ticks(game, 0.5)
+		check("boss %d walks on new legs" % n, e._key == "foes/boss/ch%d_awake" % n, e._key)
+	# mini-bosses: every blow shows something, then they fall
+	game.chapter = 1
+	for id: String in Db.MINIBOSSES:
+		var e := _lone(game, func() -> Enemy: return game.spawner.spawn_miniboss(id))
+		for move: String in e.info.moves:
+			e.position = game.player.position + Vector2(260, 0)
+			e.brain._wait = 9.0
+			_ticks(game, 0.3)
+			e.brain.call("_" + move)
+			var struck := false
+			for i in 100:
+				game.tick(1.0 / 60.0)
+				struck = struck or e._key == "miniboss/" + str(e.info.poses.get(move, "-")) or (e._key == e.walk_key and e.frame == 13)
+			check("%s strikes: %s" % [id, move], struck, e._key)
+			_ticks(game, 1.5)
+		check(id + " looks at the hero", signf(e.scale.x) == signf(game.player.position.x - e.position.x) * e.info.get("looks", 1), [e.scale.x, e.position.x - game.player.position.x])
+		game.strike(e, 1e10, "fireball", game.player.position, 0.0)
+		check(id + " falls", not e.alive and e._key == e.walk_key and int(Art.info(e.walk_key).fall) == 4)
+		_ticks(game, 0.9)
+		check(id + " lies down", e.frame >= 10 + int(Art.info(e.walk_key).hit) + 3, e.frame)
+	await _close(game)

@@ -1,7 +1,10 @@
 # 어둠의 성당: 최후의 밤
 
 세로 화면 다크 고딕 서바이벌 로그라이트. Godot 4.7.2 (GL Compatibility), GDScript.
-기획서는 `docs/game-design.md`에 있다.
+기획서는 `docs/game-design.md`에 있다. 기획서와 달리 철퇴는 아이템이 아니라 주인공의 기본 근거리 공격이다.
+무기 칸을 차지하지 않고 레벨이 오르면 함께 강해진다 (`db.gd`의 `MELEE`).
+아이템 무기는 원거리 마법 4종(화염구·연쇄 번개·서리 파편·유성)을 더해 모두 15종이고,
+레벨업 카드에는 근거리(방패·채찍·랜턴·종)와 원거리가 반반씩 나온다.
 
 ## 실행
 
@@ -22,7 +25,9 @@ Godot 4.7.2에서 `project.godot`을 열고 F5. 명령줄에서는 `godot --path
 | `art_source/sheets/` | 원본 에셋 시트 (Godot은 무시) |
 | `tools/slice_sheets.py` | 시트 → 투명 PNG + `manifest.json` |
 | `tools/rig_hero.py` | 주인공 그림을 상체·허벅지·정강이·발·철퇴로 분리 → `assets/sprites/hero/rig` |
-| `tools/make_audio.py` | 효과음 39종과 BGM 7곡 합성 |
+| `tools/make_spells.py` | 화염구·번개·서리·유성의 그림과 아이콘 → `assets/sprites/spells`, `icons` |
+| `tools/animate_foes.py` | 몬스터·엘리트·보스 그림을 관절로 나눠 걷기·공격·쓰러짐 프레임으로 굽는다 → `assets/sprites/foes`. 관절 좌표는 이 파일과 `giants.py`, 움직임 계산은 `foe_motion.py` |
+| `tools/make_audio.py` | 효과음 44종과 BGM 7곡 합성 |
 
 ## 재화와 영구 강화
 
@@ -35,7 +40,9 @@ Godot 4.7.2에서 `project.godot`을 열고 F5. 명령줄에서는 `godot --path
 
 ```
 python tools/slice_sheets.py [--only hero,boss]
-python tools/rig_hero.py                       # 시트를 다시 자른 뒤에는 꼭 실행
+python tools/rig_hero.py                       # 시트를 다시 자른 뒤에는 이 셋을 순서대로 꼭 실행
+python tools/make_spells.py
+python tools/animate_foes.py [--only ch1/ash_wolf,boss/] [--workers 4]
 python tools/make_audio.py [bgm_ch1 fx ...]
 godot --headless --path . --import
 ```
@@ -45,7 +52,7 @@ godot --headless --path . --import
 디버그 실행에서만 동작한다. `--profile`은 실제 저장 파일을 건드리지 않으려고 반드시 필요하다.
 
 ```
-# 규칙 테스트 (그룹: gacha, build, save, content, input, flow, hero, upgrade)
+# 규칙 테스트 (그룹: gacha, build, save, content, input, flow, hero, upgrade, foes)
 godot --headless --path . -- --test=all --profile=C:/tmp/test.json
 
 # 봇이 한 판을 빠르게 플레이하고 15초마다 상태를 출력
@@ -56,6 +63,9 @@ godot --path . -- --autoplay --chapter=5 --god --shots=C:/tmp/shots --profile=C:
 
 # 주인공의 걷기·공격 동작을 프레임별로 펼친 그림 한 장
 godot --path . -- --hero=C:/tmp/hero.png --skins=default,rose --show=side,front,strike,run --profile=C:/tmp/bot.json
+
+# 적의 걷기·공격·쓰러짐을 펼친 그림 한 장 (ch1~ch5, elite, mini, boss 또는 몬스터 이름)
+godot --path . --resolution 1680x1200 -- --foes=C:/tmp/foes.png --kinds=ch1 --profile=C:/tmp/bot.json
 ```
 
 ## 내보내기

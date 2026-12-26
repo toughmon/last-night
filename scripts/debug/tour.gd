@@ -60,15 +60,15 @@ func _run() -> void:
 	main.play()
 	await _wait(0.5)
 	var game: Game = main._screen
-	game.build.weapons = {mace = 6, crossbow = 3, holywater = 7, whip = 2}
-	game.build.passives[Db.WEAPONS.mace.pair] = 2
+	game.build.weapons = {fireball = 6, crossbow = 3, holywater = 7, whip = 2}
+	game.build.passives[Db.WEAPONS.fireball.pair] = 2
 	game.build.passives[Db.WEAPONS.crossbow.pair] = 1
-	var passive: String = Db.WEAPONS.mace.pair
-	game.hud.show_level_up([{kind = "evolve", id = "mace", level = 7}, {kind = "weapon", id = "spear", level = 1}, {kind = "passive", id = passive, level = 3}])
+	var passive: String = Db.WEAPONS.fireball.pair
+	game.hud.show_level_up([{kind = "evolve", id = "fireball", level = 7}, {kind = "weapon", id = "shield", level = 1}, {kind = "weapon", id = "chain", level = 1}])
 	await _wait(0.8)
 	await _shot("levelup")
 	game.hud.close_modal()
-	game.hud.show_chest("chest_legend", [{kind = "weapon", id = "crossbow", level = 4}, {kind = "evolve", id = "mace", level = 7}, {kind = "passive", id = passive, level = 3}])
+	game.hud.show_chest("chest_legend", [{kind = "weapon", id = "crossbow", level = 4}, {kind = "evolve", id = "fireball", level = 7}, {kind = "passive", id = passive, level = 3}])
 	await _wait(1.0)
 	await _shot("chest")
 	game.hud.close_modal()
@@ -78,7 +78,7 @@ func _run() -> void:
 	game.hud.close_modal()
 	for won: bool in [false, true]:
 		main._on_run_ended({cleared = won, chapter = 5 if won else 3, time = 754.0, kills = 2310, level = 34, stones = 2910, gold = 1385,
-			damage = {mace = 91234.0, crossbow = 40210.0, holywater = 22000.0, spear = 9000.0, bell = 3000.0}, weapons = {mace = 7, crossbow = 5, holywater = 4, spear = 3, bell = 1}, passives = {}})
+			damage = {melee = 30120.0, fireball = 91234.0, crossbow = 40210.0, holywater = 22000.0, spear = 9000.0, bell = 3000.0}, weapons = {fireball = 7, crossbow = 5, holywater = 4, spear = 3, bell = 1}, passives = {}})
 		await _wait(1.2)
 		await _shot("result_won" if won else "result_dead")
 	get_tree().quit()

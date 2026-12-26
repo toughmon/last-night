@@ -4,6 +4,7 @@ extends Node2D
 ## pooled; the cap keeps heavy fights readable as well as cheap.
 
 const CAP := 170
+const ARC := 0.24                ## seconds a chain of lightning is seen
 
 var game: Game
 var floor_layer: Node2D          ## below the actors, set by Game
@@ -12,6 +13,7 @@ var _live: Array = []
 var _add := CanvasItemMaterial.new()
 var _numbers: Array = []
 var _lashes: Array = []
+var _arcs: Array = []
 var _font: Font = preload("res://assets/fonts/NanumMyeongjo-ExtraBold.ttf")
 
 
@@ -19,7 +21,8 @@ func _ready() -> void:
 	_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
 
-## opts: add, floor, grow, vel, spin, rot, drag, hold, squash, key (full sprite key), z
+## opts: add, floor, grow, vel, spin, rot, drag, hold, squash, key (full sprite key),
+## frames (play that many pictures; the key is how their names begin)
 func burst(id: String, at: Vector2, size: float, color := Color.WHITE, life := 0.35, opts := {}) -> void:
 	if _live.size() >= CAP and not opts.get("must", false):
 		return
@@ -29,7 +32,8 @@ func burst(id: String, at: Vector2, size: float, color := Color.WHITE, life := 0
 		if s.get_parent() != null:
 			s.get_parent().remove_child(s)
 		parent.add_child(s)
-	s.texture = Art.tex(opts.get("key", "effects/" + id))
+	var key: String = opts.get("key", "effects/" + id)
+	s.texture = Art.tex(key + "0" if opts.has("frames") else key)
 	s.material = _add if opts.get("add", false) else null
 	s.position = at
 	s.rotation = opts.get("rot", 0.0)
@@ -39,7 +43,7 @@ func burst(id: String, at: Vector2, size: float, color := Color.WHITE, life := 0
 	s.visible = true
 	_live.append({node = s, t = 0.0, life = life, size = s.scale, color = color, grow = opts.get("grow", 0.35),
 		vel = opts.get("vel", Vector2.ZERO), spin = opts.get("spin", 0.0), hold = opts.get("hold", 0.25), follow = opts.get("follow", null),
-		base = at})
+		base = at, key = key, frames = opts.get("frames", 0)})
 
 
 func lightning(at: Vector2, size: float, color: Color) -> void:
@@ -52,6 +56,13 @@ func lightning(at: Vector2, size: float, color: Color) -> void:
 ## A thorn whip crack from `from` along `dir`.
 func lash(from: Vector2, dir: Vector2, length: float, width: float, color: Color) -> void:
 	_lashes.append({from = from, dir = dir, len = length, w = width, t = 0.0, color = color, bend = randf_range(-1, 1)})
+
+
+## Lightning that leaps from one point to another.
+func arc(from: Vector2, to: Vector2, strength := 1.0) -> void:
+	if _arcs.size() < 60:
+		_arcs.append({from = from, to = to, t = 0.0, k = strength, seed = randi()})
+	burst("holy_light", to, 0.17 * strength, Color(0.5, 0.72, 1.0, 0.75), 0.2, {add = true, grow = 0.3})
 
 
 func number(at: Vector2, amount: float, crit: bool, color := Color(0.96, 0.92, 0.84)) -> void:
@@ -76,6 +87,8 @@ func tick(dt: float) -> void:
 			_live.remove_at(i)
 			continue
 		f.base += f.vel * dt
+		if f.frames > 0:
+			s.texture = Art.tex(f.key + str(int(k * f.frames)))
 		s.position = f.base if f.follow == null else f.base + f.follow.position
 		s.rotation += f.spin * dt
 		s.scale = f.size * (1.0 + f.grow * (1.0 - (1.0 - k) * (1.0 - k)))
@@ -88,12 +101,18 @@ func tick(dt: float) -> void:
 		_lashes[i].t += dt
 		if _lashes[i].t > 0.26:
 			_lashes.remove_at(i)
+	for i in range(_arcs.size() - 1, -1, -1):
+		_arcs[i].t += dt
+		if _arcs[i].t > ARC:
+			_arcs.remove_at(i)
 	queue_redraw()
 
 
 func _draw() -> void:
 	for l: Dictionary in _lashes:
 		_draw_lash(l)
+	for a: Dictionary in _arcs:
+		_draw_arc(a)
 	for n: Dictionary in _numbers:
 		var k := clampf(n.t / 0.6, 0.0, 1.0)
 		var size := 30 if n.crit else 22
@@ -106,6 +125,31 @@ func _draw() -> void:
 		p.x -= w * 0.5
 		draw_string_outline(_font, p, n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0.06, 0.04, 0.05, c.a * 0.85))
 		draw_string(_font, p, n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
+
+
+## A jagged stroke in three coats, bent anew a few times while it lasts.
+func _draw_arc(a: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = a.seed + int(a.t / 0.06) * 7919
+	var fade := 1.0 - smoothstep(0.45, 1.0, a.t / ARC)
+	var along: Vector2 = a.to - a.from
+	var side := along.normalized().orthogonal()
+	var n := clampi(int(along.length() / 24.0), 3, 16)
+	var pts := PackedVector2Array([a.from])
+	for i in range(1, n):
+		pts.append(a.from + along * ((i + rng.randf_range(-0.25, 0.25)) / n) + side * rng.randf_range(-13.0, 13.0))
+	pts.append(a.to)
+	var twigs := PackedVector2Array()
+	for i in range(1, n):
+		if rng.randf() < 0.4:
+			var out := (along.normalized() * rng.randf_range(0.2, 1.0) + side * rng.randf_range(-1.0, 1.0)).normalized() * rng.randf_range(14.0, 34.0)
+			twigs.append_array([pts[i], pts[i] + out])
+	for coat: Array in [[Color(0.10, 0.16, 0.36, 0.55), 11.0], [Color(0.36, 0.60, 0.95, 0.9), 5.5], [Color(0.93, 0.97, 1.0, 1.0), 2.2]]:
+		var c: Color = coat[0]
+		c.a *= fade
+		draw_polyline(pts, c, coat[1] * a.k)
+		if not twigs.is_empty():
+			draw_multiline(twigs, c, coat[1] * 0.45 * a.k)
 
 
 func _draw_lash(l: Dictionary) -> void:
@@ -140,6 +184,7 @@ func clear() -> void:
 	_live.clear()
 	_numbers.clear()
 	_lashes.clear()
+	_arcs.clear()
 
 
 func _exit_tree() -> void:

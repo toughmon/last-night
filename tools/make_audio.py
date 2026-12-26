@@ -89,6 +89,7 @@ def fx():
     S["gem"] = mix((0, np.sin(2 * np.pi * 1318 * t_(.14)) * env(n(.14), .001, .035)), (.03, np.sin(2 * np.pi * 1976 * t_(.16)) * env(n(.16), .001, .04) * .6))
     whoosh = lambda d, lo, hi, p=.5: filt(noise(d), "bandpass", (lo, hi)) * np.sin(np.pi * np.linspace(0, 1, n(d)) ** p) ** 2
     S["swing"] = whoosh(.2, 500, 2600, .7)
+    S["fireball"] = mix((0, whoosh(.2, 500, 2600, .7) * .7), (0, sweep(260, 85, .32) * env(n(.32), .008, .09) * .8))
     S["swing_heavy"] = mix((0, whoosh(.34, 220, 1500, .7) * 1.3), (.1, sweep(130, 50, .25) * env(n(.25), .02, .08) * .6))
     S["throw"] = whoosh(.16, 700, 2400)
     S["scythe"] = mix((0, whoosh(.3, 1200, 5200, .8) * .9), (.04, np.sin(2 * np.pi * 2350 * t_(.3)) * env(n(.3), .01, .07) * .12))
@@ -126,6 +127,12 @@ def fx():
     S["flip"] = whoosh(.13, 1200, 5200, .5)
     S["draw"] = verb(mix((0, sweep(110, 440, .9, 1.4) * np.linspace(0, 1, n(.9)) ** 2 * .3), (.5, bell_tone(440, 1.3) * .5)), 1.2, .45)
     S["eclipse"] = verb(mix((0, sweep(55, 42, 2.2) * np.sin(np.pi * np.linspace(0, 1, n(2.2)) ** .7)), (0, growl(44, 1.8, 12) * .35), (1.75, sum(bell_tone(f, 2.6) for f in (147, 220, 294, 370, 440)) * .4), (1.75, filt(noise(1.2), "low", 3000) * env(n(1.2), .003, .25) * .7)), 2.4, .6, 5000)
+    crackle = lambda d, k: filt(noise(d) * (rng.uniform(0, 1, n(d)) < k), "bandpass", (700, 5200)) * 5
+    S["burst"] = verb(mix((0, sweep(150, 45, .3, .5) * env(n(.3), .002, .08)), (0, filt(noise(.35), "low", 2200) * env(n(.35), .002, .08)), (.05, crackle(.4, .012) * env(n(.4), .01, .12) * .5)), .5, .2)
+    buzz = np.sign(np.sin(2 * np.pi * 118 * t_(.26))) * (rng.uniform(.3, 1, n(.26)))
+    S["zap"] = verb(mix((0, crack(.12)), (0, filt(buzz, "bandpass", (900, 6500)) * env(n(.26), .001, .07) * .8), (0, sweep(2600, 300, .12) * env(n(.12), .001, .03) * .4)), .4, .22, 6000)
+    S["shard"] = mix((0, whoosh(.16, 1800, 6800, .5) * .7), *[(o * .6, x * .5) for o, x in ting[3:9]])
+    S["meteor"] = mix((0, sweep(900, 170, .6, 1.3) * np.linspace(.1, 1, n(.6)) ** 2 * .35), (0, filt(noise(.62), "bandpass", (180, 1500)) * np.linspace(0, 1, n(.62)) ** 2.2))
     return S
 
 

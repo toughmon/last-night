@@ -24,6 +24,19 @@ func evolvable() -> Array:
 	return weapons.keys().filter(can_evolve)
 
 
+static func is_close(id: String) -> bool:
+	return Db.WEAPONS[id].get("close", false)
+
+
+## How many weapons not yet owned are of the same kind, close or distant: the
+## few close ones share as many cards as the many distant ones.
+func _kin(id: String) -> int:
+	var n := 0
+	for other: String in Db.WEAPONS:
+		n += int(is_close(other) == is_close(id) and not weapons.has(other))
+	return n
+
+
 ## Up to `count` different offers: {kind, id, level}. An available evolution
 ## always takes the first card.
 func roll(count: int) -> Array:
@@ -32,19 +45,28 @@ func roll(count: int) -> Array:
 		if picks.size() < count:
 			picks.append({kind = "evolve", id = id, level = Db.WEAPON_EVOLVED})
 	var pool: Array = []
+	var free := weapons.size() < Db.MAX_WEAPONS
+	if free:
+		# whoever lacks one of the two kinds always gets to see one
+		for close: bool in [true, false]:
+			if picks.size() < count and not weapons.keys().any(func(id: String) -> bool: return is_close(id) == close):
+				var kin := Db.WEAPONS.keys().filter(func(id: String) -> bool: return is_close(id) == close)
+				picks.append({kind = "weapon", id = kin[rng.randi() % kin.size()], level = 1})
 	for id: String in Db.WEAPONS:
+		if picks.any(func(p: Dictionary) -> bool: return p.id == id):
+			continue
 		var lv: int = weapons.get(id, 0)
 		if lv > 0 and lv < Db.WEAPON_MAX:
 			pool.append([{kind = "weapon", id = id, level = lv + 1}, 13.0])
-		elif lv == 0 and weapons.size() < Db.MAX_WEAPONS:
-			pool.append([{kind = "weapon", id = id, level = 1}, 7.0 if weapons.size() < 3 else 4.5])
+		elif lv == 0 and free:
+			pool.append([{kind = "weapon", id = id, level = 1}, (90.0 if weapons.size() < 3 else 58.0) * 0.5 / _kin(id)])
 	for id: String in Db.PASSIVES:
 		var lv: int = passives.get(id, 0)
 		if lv > 0 and lv < Db.PASSIVE_MAX:
 			pool.append([{kind = "passive", id = id, level = lv + 1}, 8.0])
 		elif lv == 0 and passives.size() < Db.MAX_PASSIVES:
 			# nudge towards the partner of a weapon already in hand
-			var wanted := weapons.has(Db.partner_of(id))
+			var wanted := Db.partners_of(id).any(func(w: String) -> bool: return weapons.has(w))
 			pool.append([{kind = "passive", id = id, level = 1}, 11.0 if wanted else 4.0])
 	while picks.size() < count and not pool.is_empty():
 		var total := 0.0

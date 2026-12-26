@@ -20,6 +20,8 @@ const TOE := 24.0                 ## ankle to the ball of the foot
 const WINDUP := 0.13
 const LASH := 0.09                ## the mace flies forward
 const STRIKE := 0.27              ## ... and is drawn back by now
+const FLARE := 0.20               ## the lantern brightens before a spell flies
+const LAMP := Vector2(33, -26)    ## the lantern, from the hip
 const PAINTED := 0.18             ## how long a painted strike is held; legs cannot move in it
 
 var facing := 1.0
@@ -52,6 +54,8 @@ var _shade: Sprite2D
 var _torso: Sprite2D
 var _mace: Sprite2D               ## held by the upper body of most skins
 var _mace_turn := 0.0
+var _glow: Sprite2D               ## the light of the lantern
+var _lamp_t := 9.0
 var _whole: Sprite2D
 
 
@@ -75,6 +79,12 @@ func setup(skin: String) -> void:
 		_mace.material = _plain
 		_torso.add_child(_mace)
 		_whole = _add(_plain)
+		_glow = Sprite2D.new()
+		_glow.texture = Art.tex("effects/holy_light")
+		_glow.material = CanvasItemMaterial.new()
+		_glow.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_glow.visible = false
+		_torso.add_child(_glow)
 	_keys.clear()
 	for bone: String in ["thigh", "shin", "foot"]:
 		_bones[bone] = Art.info(_key(bone))
@@ -130,6 +140,12 @@ func strike() -> void:
 	_act_t = 0.0
 
 
+## A spell is about to fly: the lantern lights up in its colour.
+func flare(light: Color) -> void:
+	_glow.modulate = light
+	_lamp_t = 0.0
+
+
 ## Throwing and shooting: a short push of the body, unless the mace is busy.
 func thrust(strength := 1.0) -> void:
 	_thrust = maxf(_thrust, strength)
@@ -162,6 +178,7 @@ func tick(dt: float, velocity: Vector2) -> void:
 	_hurt = maxf(0.0, _hurt - dt)
 	_thrust = maxf(0.0, _thrust - dt * 5.0)
 	_act_t += dt
+	_lamp_t += dt
 	if _act == Act.WINDUP and _act_t > WINDUP + 0.12 or _act == Act.STRIKE and _act_t > STRIKE:
 		_act = Act.NONE
 	scale = Vector2(facing, 1.0) * SIZE
@@ -270,6 +287,13 @@ func tick(dt: float, velocity: Vector2) -> void:
 		var at: Array = Art.info(_key("mace")).at
 		_mace.position = Vector2(at[0], at[1])
 		_mace.rotation = _mace_turn
+	# the lantern swings out of its place while the mace is at work
+	_glow.visible = _act == Act.NONE and _lamp_t < FLARE * 1.6
+	if _glow.visible:
+		var k := smoothstep(0.0, FLARE, _lamp_t) * (1.0 - smoothstep(FLARE, FLARE * 1.6, _lamp_t))
+		_glow.position = LAMP
+		_glow.scale = Vector2.ONE * (0.12 + 0.30 * k)
+		_glow.modulate.a = 0.75 * k
 	_shade.position = _torso.position
 	_shade.rotation = _torso.rotation
 	_shade.skew = _torso.skew

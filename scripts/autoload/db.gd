@@ -14,15 +14,41 @@ const PASSIVE_MAX := 5
 
 const PLAYER := {hp = 100.0, speed = 215.0, pickup = 95.0, invuln = 0.55, radius = 20.0}
 
+## The hero's own blow with the mace. Always there, not an item: it takes no
+## slot and grows with the level instead. `arc` is half the angle it covers.
+const MELEE := {name = "철퇴 휘두르기", icon = "icons/mace_1", dmg = 18.0, dmg_up = 2.4, cd = 1.05, reach = 125.0, reach_up = 1.4, reach_max = 170.0, arc = 1.45, knock = 160.0}
+
 # --------------------------------------------------------------------- weapons
 # Arrays are indexed by level - 1; the 7th entry is the final evolution.
+# close: works around the hero. Cards offer as many close as distant weapons.
 const WEAPONS := {
-	mace = {
-		names = ["뼈 철퇴", "쌍 해골 철퇴", "뿔 해골 철퇴"], pair = "whetstone",
-		desc = "가까운 적을 향해 철퇴를 휘두른다.",
-		ups = ["", "피해 증가", "범위 증가", "앞뒤로 동시에 휘두른다", "더 빠르게 휘두른다", "피해·범위 증가", "주위를 통째로 휩쓸며 밀어낸다"],
-		dmg = [17, 23, 28, 32, 37, 45, 86], cd = [1.1, 1.1, 1.05, 1.05, 0.92, 0.88, 0.8],
-		area = [125, 125, 142, 145, 150, 168, 215], knock = [150, 150, 160, 170, 180, 190, 330],
+	fireball = {
+		names = ["화염구", "쌍둥이 화염구", "지옥불 해골"], pair = "whetstone",
+		desc = "가까운 적에게 화염구를 던져 터뜨린다.",
+		ups = ["", "피해 증가", "폭발 범위 증가", "화염구를 하나 더 던진다", "피해 증가", "더 빠르게 던진다", "불타는 해골이 터지며 땅까지 태운다"],
+		dmg = [17, 21, 25, 26, 32, 37, 64], cd = [1.05, 1.0, 0.98, 1.0, 0.92, 0.8, 0.85],
+		count = [1, 1, 1, 2, 2, 2, 2], area = [66, 68, 80, 82, 86, 94, 135],
+	},
+	chain = {
+		names = ["연쇄 번개", "갈래 번개", "폭풍의 심판"], pair = "magnet",
+		desc = "번개가 적에게서 적으로 튀어 나간다.",
+		ups = ["", "피해 증가", "한 번 더 튄다", "두 갈래로 뻗는다", "피해 증가", "더 자주, 더 멀리 튄다", "폭풍이 적을 꿰뚫고 마비시킨다"],
+		dmg = [15, 20, 25, 26, 34, 41, 58], cd = [1.6, 1.55, 1.5, 1.5, 1.4, 1.2, 1.05],
+		count = [1, 1, 1, 2, 2, 2, 3], jumps = [3, 3, 4, 4, 5, 6, 9], area = [170, 175, 180, 185, 190, 215, 250],
+	},
+	frost = {
+		names = ["서리 파편", "서리 폭풍", "영원한 겨울"], pair = "hourglass",
+		desc = "얼음 파편을 흩뿌려 꿰뚫고 느리게 한다.",
+		ups = ["", "피해 증가", "파편 +1", "파편 +1, 관통 +1", "피해 증가", "파편 +1, 더 자주", "사방으로 얼음이 터지며 적을 얼린다"],
+		dmg = [12, 16, 19, 22, 28, 34, 48], cd = [1.4, 1.35, 1.3, 1.25, 1.15, 1.0, 1.15],
+		count = [2, 2, 3, 4, 4, 5, 14], pierce = [2, 2, 2, 3, 3, 4, 99],
+	},
+	meteor = {
+		names = ["유성", "쌍둥이 유성", "별의 종말"], pair = "monocle",
+		desc = "적이 몰린 곳에 유성을 떨어뜨린다.",
+		ups = ["", "피해 증가", "떨어진 자리가 불탄다", "유성이 하나 더 떨어진다", "피해 증가", "더 자주 떨어진다", "별들이 쏟아져 전장을 불태운다"],
+		dmg = [28, 37, 47, 52, 66, 82, 118], cd = [3.3, 3.2, 3.1, 3.1, 2.9, 2.5, 2.2],
+		count = [1, 1, 1, 2, 2, 2, 5], area = [92, 96, 106, 110, 116, 126, 145], time = [0.0, 0.0, 1.7, 1.8, 2.0, 2.3, 2.8],
 	},
 	crow = {
 		names = ["까마귀", "까마귀 떼", "왕관 쓴 밤의 군주"], pair = "monocle",
@@ -32,10 +58,10 @@ const WEAPONS := {
 		count = [1, 1, 2, 3, 3, 4, 5], pierce = [1, 1, 1, 2, 2, 3, 99],
 	},
 	lantern = {
-		names = ["성스러운 랜턴", "날개 랜턴", "성당 랜턴"], pair = "heart",
+		names = ["성스러운 랜턴", "날개 랜턴", "성당 랜턴"], pair = "heart", close = true,
 		desc = "주위의 적을 성스러운 빛으로 태운다.",
 		ups = ["", "범위 증가", "피해 증가", "더 넓고 빠르게 태운다", "피해 증가", "범위·속도 증가", "새벽빛이 적을 느리게 만든다"],
-		dmg = [9, 11, 14, 15, 19, 22, 32], cd = [0.5, 0.5, 0.5, 0.44, 0.44, 0.38, 0.33],
+		dmg = [11, 13, 16, 18, 21, 24, 34], cd = [0.5, 0.5, 0.5, 0.44, 0.44, 0.38, 0.33],
 		area = [112, 122, 130, 144, 152, 166, 225],
 	},
 	blood = {
@@ -46,7 +72,7 @@ const WEAPONS := {
 		count = [1, 1, 1, 2, 2, 2, 1], area = [72, 76, 88, 95, 102, 112, 235], leech = [0.3, 0.3, 0.35, 0.4, 0.45, 0.5, 0.7],
 	},
 	whip = {
-		names = ["가시 채찍", "장미 가시 채찍", "가시 왕관 채찍"], pair = "thorns",
+		names = ["가시 채찍", "장미 가시 채찍", "가시 왕관 채찍"], pair = "thorns", close = true,
 		desc = "가까운 적 쪽으로 길게 후려친다.",
 		ups = ["", "피해 증가", "사거리 증가", "앞뒤를 함께 후려친다", "피해 증가", "더 빠르고 길어진다", "사방으로 가시가 뻗어 나간다"],
 		dmg = [17, 22, 27, 33, 41, 50, 76], cd = [1.55, 1.5, 1.45, 1.4, 1.3, 1.15, 1.05],
@@ -88,14 +114,14 @@ const WEAPONS := {
 		count = [1, 1, 2, 3, 3, 4, 6], area = [48, 48, 52, 56, 60, 64, 98],
 	},
 	shield = {
-		names = ["해골 방패", "쌍 회전 방패", "뿔 해골 방패"], pair = "armor",
+		names = ["해골 방패", "쌍 회전 방패", "뿔 해골 방패"], pair = "armor", close = true,
 		desc = "방패가 주위를 돌며 적과 탄을 막는다.",
 		ups = ["", "방패 +1", "피해 증가", "방패 +1", "피해 증가", "방패 +1", "뿔 방패가 적을 들이받는다"],
-		dmg = [18, 20, 24, 26, 31, 36, 58], cd = [0.45, 0.45, 0.45, 0.42, 0.42, 0.4, 0.35],
-		count = [1, 2, 2, 3, 3, 4, 5], area = [98, 102, 106, 114, 118, 124, 152],
+		dmg = [22, 25, 31, 34, 41, 47, 72], cd = [0.45, 0.45, 0.45, 0.42, 0.42, 0.4, 0.35],
+		count = [2, 3, 3, 4, 4, 5, 6], area = [98, 102, 106, 114, 118, 124, 152],
 	},
 	bell = {
-		names = ["작은 묘지 종", "쌍 청동 종", "날개 달린 성당 종"], pair = "purse",
+		names = ["작은 묘지 종", "쌍 청동 종", "날개 달린 성당 종"], pair = "purse", close = true,
 		desc = "종소리의 파동이 적을 밀어낸다.",
 		ups = ["", "피해 증가", "종소리에 적이 멈칫한다", "파동이 두 번 퍼진다", "피해 증가", "더 넓고 자주 울린다", "대성당의 종이 밤을 뒤흔든다"],
 		dmg = [10, 13, 16, 19, 25, 32, 54], cd = [3.3, 3.2, 3.1, 3.0, 2.85, 2.5, 2.3],
@@ -183,14 +209,15 @@ const AFFIXES := {
 
 # ------------------------------------------------------- mini-bosses and bosses
 # moves: names understood by scripts/game/boss_brain.gd
+# looks: -1 for those whose pictures face left
 const MINIBOSSES := {
 	seraph = {name = "스테인드글라스 세라핌", hp = 400, speed = 84, dmg = 16, r = 50, s = 0.46, fly = true,
 		moves = ["shards", "dive"], poses = {shards = "seraph_shards", dive = "seraph_dive"}},
-	crow_queen = {name = "까마귀 여왕", hp = 950, speed = 78, dmg = 17, r = 54, s = 0.48,
+	crow_queen = {name = "까마귀 여왕", hp = 950, speed = 78, dmg = 17, r = 54, s = 0.48, looks = -1,
 		moves = ["murder", "spiral"], poses = {}},
-	grave_keeper = {name = "묘지 수호자", hp = 1050, speed = 66, dmg = 19, r = 50, s = 0.48,
+	grave_keeper = {name = "묘지 수호자", hp = 1050, speed = 66, dmg = 19, r = 50, s = 0.48, looks = -1,
 		moves = ["sweep", "hands"], poses = {sweep = "grave_keeper_swing", hands = "grave_keeper_hands"}},
-	archbishop = {name = "역병 대주교", hp = 1050, speed = 62, dmg = 18, r = 48, s = 0.48,
+	archbishop = {name = "역병 대주교", hp = 1050, speed = 62, dmg = 18, r = 48, s = 0.48, looks = -1,
 		moves = ["plague", "cross"], poses = {}},
 	jailer = {name = "녹슨 사슬 간수", hp = 1150, speed = 70, dmg = 22, r = 54, s = 0.48,
 		moves = ["triple", "slam"], poses = {}},
@@ -328,9 +355,6 @@ func passive_icon(id: String) -> Texture2D:
 	return Art.tex("icons/" + id)
 
 
-## Which weapon a passive helps to evolve.
-func partner_of(passive: String) -> String:
-	for id: String in WEAPONS:
-		if WEAPONS[id].pair == passive:
-			return id
-	return ""
+## Weapons that need this passive for their final form; some passives serve two.
+func partners_of(passive: String) -> Array:
+	return WEAPONS.keys().filter(func(id: String) -> bool: return WEAPONS[id].pair == passive)

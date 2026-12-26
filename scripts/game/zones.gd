@@ -1,10 +1,11 @@
 class_name Zones
 extends Node2D
-## Lingering ground: holy water that burns the horde, and the poison, fire and
-## spores the horde leaves for the player.
+## Lingering ground: holy water and flames that burn the horde, and the poison,
+## fire and spores the horde leaves for the player.
 
 const LOOK := {
 	holy = {key = "decals/puddle", color = Color(1.5, 1.9, 2.3, 0.85), glow = Color(0.45, 0.7, 1.0, 0.4)},
+	blaze = {key = "decals/scorch", color = Color(1.0, 0.9, 0.85, 0.9), glow = Color(1.0, 0.45, 0.15, 0.28)},
 	poison = {key = "effects/poison_cloud", color = Color(0.9, 1.1, 0.7, 0.8), glow = Color(0.5, 0.7, 0.2, 0.2)},
 	fire = {key = "decals/ash", color = Color(1.4, 1.0, 0.8, 0.9), glow = Color(1.0, 0.45, 0.15, 0.4)},
 	thorns = {key = "props/roses", color = Color(0.9, 0.75, 0.75, 0.95), glow = Color(0.6, 0.1, 0.1, 0.2)},
@@ -20,14 +21,19 @@ func _ready() -> void:
 
 
 func holy(at: Vector2, radius: float, damage: float, life: float, slow: bool) -> void:
-	_add_zone(at, radius, damage, life, "holy", false, slow)
+	_add_zone(at, radius, damage, life, "holy", "holywater", slow)
+
+
+## The hero's own fire. Not to be mistaken for the horde's: it stands in tongues.
+func burn(at: Vector2, radius: float, damage: float, life: float, weapon: String) -> void:
+	_add_zone(at, radius, damage, life, "blaze", weapon, false)
 
 
 func hostile(at: Vector2, radius: float, damage: float, life: float, look: String) -> void:
-	_add_zone(at, radius, damage, life, look, true, false)
+	_add_zone(at, radius, damage, life, look, "", false)
 
 
-func _add_zone(at: Vector2, radius: float, damage: float, life: float, look: String, hostile_zone: bool, slow: bool) -> void:
+func _add_zone(at: Vector2, radius: float, damage: float, life: float, look: String, weapon: String, slow: bool) -> void:
 	var node := Node2D.new()
 	node.position = at
 	var l: Dictionary = LOOK[look]
@@ -43,8 +49,20 @@ func _add_zone(at: Vector2, radius: float, damage: float, life: float, look: Str
 	body.rotation = randf() * TAU if look != "thorns" else 0.0
 	body.scale = Vector2.ONE * radius * 2.15 / body.texture.get_width()
 	node.add_child(body)
+	var flames: Array = []
+	if look == "blaze":
+		for k in 5:
+			var f := Sprite2D.new()
+			f.texture = Art.tex("spells/flame_0")
+			f.offset = f.texture.get_size() * 0.5 - Art.anchor("spells/flame_0")
+			f.position = Vector2.from_angle(TAU * k / 5.0 + randf()) * radius * randf_range(0.25, 0.75) * Vector2(1.0, 0.8)
+			f.scale = Vector2.ONE * randf_range(0.42, 0.62)
+			flames.append(f)
+		flames.sort_custom(func(a: Sprite2D, b: Sprite2D) -> bool: return a.position.y < b.position.y)
+		for f: Sprite2D in flames:
+			node.add_child(f)
 	add_child(node)
-	_live.append({node = node, body = body, r = radius, damage = damage, life = life, t = 0.0, next = 0.0, hostile = hostile_zone, slow = slow, look = look})
+	_live.append({node = node, body = body, r = radius, damage = damage, life = life, t = 0.0, next = 0.0, flames = flames, weapon = weapon, hostile = weapon == "", slow = slow, look = look})
 
 
 func tick(dt: float) -> void:
@@ -59,7 +77,9 @@ func tick(dt: float) -> void:
 		var grow := minf(1.0, z.t * 5.0)
 		z.node.scale = Vector2.ONE * grow
 		z.node.modulate.a = minf(1.0, (z.life - z.t) * 2.5)
-		if z.look != "thorns":
+		for k in z.flames.size():
+			z.flames[k].texture = Art.tex("spells/flame_%d" % (int(z.t * 11.0 + k * 1.7) % 4))
+		if z.look not in ["thorns", "blaze"]:
 			z.body.rotation += dt * 0.35
 		if z.next <= 0.0:
 			var at: Vector2 = z.node.position
@@ -70,7 +90,7 @@ func tick(dt: float) -> void:
 			else:
 				z.next = 0.42
 				for e: Enemy in game.grid.in_circle(at, z.r):
-					game.strike(e, z.damage, "holywater", at, 0.0)
+					game.strike(e, z.damage, z.weapon, at, 0.0)
 					if z.slow:
 						e.slow = 0.7
 						e.slow_mul = 0.55
