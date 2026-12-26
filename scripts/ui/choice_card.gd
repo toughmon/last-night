@@ -24,7 +24,7 @@ static func name_of(c: Dictionary) -> String:
 			return Db.PASSIVES[c.id].name
 		"heal":
 			return "따뜻한 식사"
-	return "영혼석"
+	return "금화 주머니"
 
 
 static func text_of(c: Dictionary) -> String:
@@ -36,7 +36,7 @@ static func text_of(c: Dictionary) -> String:
 			return Db.PASSIVES[c.id].desc
 		"heal":
 			return "체력을 30% 회복한다"
-	return "영혼석 25개를 얻는다"
+	return "금화를 얻는다"
 
 
 func build(c: Dictionary, owned: Build) -> void:

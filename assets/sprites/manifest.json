@@ -1749,6 +1749,958 @@
    288
   ]
  },
+ "hero/rig/ash/foot": {
+  "size": [
+   53,
+   38
+  ],
+  "anchor": [
+   14.0,
+   11.0
+  ],
+  "rest": -0.0,
+  "len": 25
+ },
+ "hero/rig/ash/front_leg": {
+  "size": [
+   46,
+   138
+  ],
+  "anchor": [
+   18.0,
+   15.0
+  ],
+  "len": 121
+ },
+ "hero/rig/ash/mace": {
+  "size": [
+   68,
+   122
+  ],
+  "anchor": [
+   60.0,
+   7.0
+  ],
+  "at": [
+   -60,
+   -5
+  ]
+ },
+ "hero/rig/ash/shade_front": {
+  "size": [
+   99,
+   46
+  ],
+  "anchor": [
+   46.0,
+   -16.0
+  ]
+ },
+ "hero/rig/ash/shin": {
+  "size": [
+   33,
+   70
+  ],
+  "anchor": [
+   19.0,
+   13.0
+  ],
+  "rest": 1.743,
+  "len": 46.69
+ },
+ "hero/rig/ash/thigh": {
+  "size": [
+   36,
+   85
+  ],
+  "anchor": [
+   16.0,
+   16.0
+  ],
+  "rest": 1.5057,
+  "len": 46.1
+ },
+ "hero/rig/ash/torso_front": {
+  "size": [
+   244,
+   286
+  ],
+  "anchor": [
+   128.0,
+   183.0
+  ],
+  "gap": 27
+ },
+ "hero/rig/ash/whole_attack": {
+  "size": [
+   373,
+   299
+  ],
+  "anchor": [
+   171.0,
+   295.0
+  ]
+ },
+ "hero/rig/default/back_leg": {
+  "size": [
+   59,
+   128
+  ],
+  "anchor": [
+   29.0,
+   15.0
+  ],
+  "len": 109
+ },
+ "hero/rig/default/foot": {
+  "size": [
+   54,
+   36
+  ],
+  "anchor": [
+   11.0,
+   11.0
+  ],
+  "rest": -0.34,
+  "len": 22
+ },
+ "hero/rig/default/front_leg": {
+  "size": [
+   44,
+   140
+  ],
+  "anchor": [
+   24.0,
+   15.0
+  ],
+  "len": 122
+ },
+ "hero/rig/default/shade_attack": {
+  "size": [
+   121,
+   51
+  ],
+  "anchor": [
+   57.0,
+   -14.0
+  ]
+ },
+ "hero/rig/default/shade_back": {
+  "size": [
+   70,
+   48
+  ],
+  "anchor": [
+   32.0,
+   -18.0
+  ]
+ },
+ "hero/rig/default/shade_front": {
+  "size": [
+   77,
+   56
+  ],
+  "anchor": [
+   39.0,
+   -12.0
+  ]
+ },
+ "hero/rig/default/shade_side": {
+  "size": [
+   110,
+   62
+  ],
+  "anchor": [
+   72.0,
+   -2.0
+  ]
+ },
+ "hero/rig/default/shade_swing": {
+  "size": [
+   125,
+   49
+  ],
+  "anchor": [
+   57.0,
+   -16.0
+  ]
+ },
+ "hero/rig/default/shade_windup": {
+  "size": [
+   115,
+   49
+  ],
+  "anchor": [
+   55.0,
+   -14.0
+  ]
+ },
+ "hero/rig/default/shin": {
+  "size": [
+   47,
+   74
+  ],
+  "anchor": [
+   20.0,
+   13.0
+  ],
+  "rest": 1.3695,
+  "len": 50.01
+ },
+ "hero/rig/default/thigh": {
+  "size": [
+   53,
+   79
+  ],
+  "anchor": [
+   16.0,
+   16.0
+  ],
+  "rest": 1.1777,
+  "len": 44.38
+ },
+ "hero/rig/default/torso_attack": {
+  "size": [
+   367,
+   278
+  ],
+  "anchor": [
+   158.0,
+   186.0
+  ]
+ },
+ "hero/rig/default/torso_back": {
+  "size": [
+   227,
+   285
+  ],
+  "anchor": [
+   148.0,
+   190.0
+  ],
+  "gap": 11
+ },
+ "hero/rig/default/torso_front": {
+  "size": [
+   247,
+   279
+  ],
+  "anchor": [
+   129.0,
+   184.0
+  ],
+  "gap": 17
+ },
+ "hero/rig/default/torso_side": {
+  "size": [
+   248,
+   285
+  ],
+  "anchor": [
+   188.0,
+   184.0
+  ]
+ },
+ "hero/rig/default/torso_swing": {
+  "size": [
+   359,
+   270
+  ],
+  "anchor": [
+   154.0,
+   178.0
+  ]
+ },
+ "hero/rig/default/torso_windup": {
+  "size": [
+   259,
+   261
+  ],
+  "anchor": [
+   148.0,
+   176.0
+  ]
+ },
+ "hero/rig/default/whole_hit": {
+  "size": [
+   287,
+   290
+  ],
+  "anchor": [
+   139.0,
+   287.0
+  ]
+ },
+ "hero/rig/eclipse/back_leg": {
+  "size": [
+   58,
+   131
+  ],
+  "anchor": [
+   28.0,
+   15.0
+  ],
+  "len": 112
+ },
+ "hero/rig/eclipse/foot": {
+  "size": [
+   51,
+   35
+  ],
+  "anchor": [
+   11.0,
+   11.0
+  ],
+  "rest": -0.34,
+  "len": 22
+ },
+ "hero/rig/eclipse/front_leg": {
+  "size": [
+   45,
+   138
+  ],
+  "anchor": [
+   18.0,
+   15.0
+  ],
+  "len": 121
+ },
+ "hero/rig/eclipse/shade_attack": {
+  "size": [
+   125,
+   55
+  ],
+  "anchor": [
+   67.0,
+   -14.0
+  ]
+ },
+ "hero/rig/eclipse/shade_back": {
+  "size": [
+   72,
+   53
+  ],
+  "anchor": [
+   30.0,
+   -22.0
+  ]
+ },
+ "hero/rig/eclipse/shade_front": {
+  "size": [
+   99,
+   46
+  ],
+  "anchor": [
+   46.0,
+   -16.0
+  ]
+ },
+ "hero/rig/eclipse/shade_side": {
+  "size": [
+   110,
+   62
+  ],
+  "anchor": [
+   72.0,
+   -2.0
+  ]
+ },
+ "hero/rig/eclipse/shade_windup": {
+  "size": [
+   121,
+   53
+  ],
+  "anchor": [
+   61.0,
+   -24.0
+  ]
+ },
+ "hero/rig/eclipse/shin": {
+  "size": [
+   46,
+   74
+  ],
+  "anchor": [
+   20.0,
+   13.0
+  ],
+  "rest": 1.3695,
+  "len": 50.01
+ },
+ "hero/rig/eclipse/thigh": {
+  "size": [
+   51,
+   79
+  ],
+  "anchor": [
+   16.0,
+   16.0
+  ],
+  "rest": 1.1777,
+  "len": 44.38
+ },
+ "hero/rig/eclipse/torso_attack": {
+  "size": [
+   385,
+   292
+  ],
+  "anchor": [
+   186.0,
+   196.0
+  ]
+ },
+ "hero/rig/eclipse/torso_back": {
+  "size": [
+   288,
+   316
+  ],
+  "anchor": [
+   166.0,
+   200.0
+  ],
+  "gap": 11
+ },
+ "hero/rig/eclipse/torso_front": {
+  "size": [
+   282,
+   309
+  ],
+  "anchor": [
+   128.0,
+   194.0
+  ],
+  "gap": 27
+ },
+ "hero/rig/eclipse/torso_side": {
+  "size": [
+   278,
+   307
+  ],
+  "anchor": [
+   222.0,
+   197.0
+  ]
+ },
+ "hero/rig/eclipse/torso_windup": {
+  "size": [
+   301,
+   270
+  ],
+  "anchor": [
+   166.0,
+   172.0
+  ]
+ },
+ "hero/rig/eclipse/whole_hit": {
+  "size": [
+   289,
+   285
+  ],
+  "anchor": [
+   136.0,
+   282.0
+  ]
+ },
+ "hero/rig/eclipse/whole_swing": {
+  "size": [
+   391,
+   324
+  ],
+  "anchor": [
+   196.0,
+   320.0
+  ]
+ },
+ "hero/rig/eclipse/whole_ultimate": {
+  "size": [
+   379,
+   343
+  ],
+  "anchor": [
+   181.0,
+   340.0
+  ]
+ },
+ "hero/rig/flooded/foot": {
+  "size": [
+   54,
+   39
+  ],
+  "anchor": [
+   15.0,
+   11.0
+  ],
+  "rest": -0.0,
+  "len": 25
+ },
+ "hero/rig/flooded/front_leg": {
+  "size": [
+   46,
+   140
+  ],
+  "anchor": [
+   18.0,
+   15.0
+  ],
+  "len": 121
+ },
+ "hero/rig/flooded/mace": {
+  "size": [
+   66,
+   118
+  ],
+  "anchor": [
+   57.0,
+   3.0
+  ],
+  "at": [
+   -57,
+   0
+  ]
+ },
+ "hero/rig/flooded/shade_front": {
+  "size": [
+   102,
+   46
+  ],
+  "anchor": [
+   47.0,
+   -16.0
+  ]
+ },
+ "hero/rig/flooded/shin": {
+  "size": [
+   34,
+   70
+  ],
+  "anchor": [
+   20.0,
+   13.0
+  ],
+  "rest": 1.743,
+  "len": 46.69
+ },
+ "hero/rig/flooded/thigh": {
+  "size": [
+   36,
+   85
+  ],
+  "anchor": [
+   16.0,
+   16.0
+  ],
+  "rest": 1.5057,
+  "len": 46.1
+ },
+ "hero/rig/flooded/torso_front": {
+  "size": [
+   250,
+   301
+  ],
+  "anchor": [
+   115.0,
+   184.0
+  ],
+  "gap": 28
+ },
+ "hero/rig/flooded/whole_attack": {
+  "size": [
+   366,
+   356
+  ],
+  "anchor": [
+   193.0,
+   353.0
+  ]
+ },
+ "hero/rig/frost/foot": {
+  "size": [
+   54,
+   39
+  ],
+  "anchor": [
+   15.0,
+   11.0
+  ],
+  "rest": -0.0,
+  "len": 25
+ },
+ "hero/rig/frost/front_leg": {
+  "size": [
+   46,
+   140
+  ],
+  "anchor": [
+   18.0,
+   15.0
+  ],
+  "len": 121
+ },
+ "hero/rig/frost/mace": {
+  "size": [
+   81,
+   126
+  ],
+  "anchor": [
+   73.0,
+   5.0
+  ],
+  "at": [
+   -63,
+   -3
+  ]
+ },
+ "hero/rig/frost/shade_front": {
+  "size": [
+   109,
+   46
+  ],
+  "anchor": [
+   51.0,
+   -16.0
+  ]
+ },
+ "hero/rig/frost/shin": {
+  "size": [
+   35,
+   70
+  ],
+  "anchor": [
+   21.0,
+   13.0
+  ],
+  "rest": 1.743,
+  "len": 46.69
+ },
+ "hero/rig/frost/thigh": {
+  "size": [
+   36,
+   85
+  ],
+  "anchor": [
+   16.0,
+   16.0
+  ],
+  "rest": 1.5057,
+  "len": 46.1
+ },
+ "hero/rig/frost/torso_front": {
+  "size": [
+   256,
+   304
+  ],
+  "anchor": [
+   90.0,
+   185.0
+  ],
+  "gap": 32
+ },
+ "hero/rig/frost/whole_attack": {
+  "size": [
+   358,
+   285
+  ],
+  "anchor": [
+   202.0,
+   281.0
+  ]
+ },
+ "hero/rig/raven/foot": {
+  "size": [
+   53,
+   38
+  ],
+  "anchor": [
+   14.0,
+   11.0
+  ],
+  "rest": -0.0,
+  "len": 25
+ },
+ "hero/rig/raven/front_leg": {
+  "size": [
+   46,
+   139
+  ],
+  "anchor": [
+   18.0,
+   15.0
+  ],
+  "len": 121
+ },
+ "hero/rig/raven/mace": {
+  "size": [
+   80,
+   126
+  ],
+  "anchor": [
+   72.0,
+   5.0
+  ],
+  "at": [
+   -62,
+   -3
+  ]
+ },
+ "hero/rig/raven/shade_front": {
+  "size": [
+   112,
+   46
+  ],
+  "anchor": [
+   52.0,
+   -16.0
+  ]
+ },
+ "hero/rig/raven/shin": {
+  "size": [
+   35,
+   70
+  ],
+  "anchor": [
+   21.0,
+   13.0
+  ],
+  "rest": 1.743,
+  "len": 46.69
+ },
+ "hero/rig/raven/thigh": {
+  "size": [
+   36,
+   85
+  ],
+  "anchor": [
+   16.0,
+   16.0
+  ],
+  "rest": 1.5057,
+  "len": 46.1
+ },
+ "hero/rig/raven/torso_front": {
+  "size": [
+   318,
+   314
+  ],
+  "anchor": [
+   122.0,
+   197.0
+  ],
+  "gap": 33
+ },
+ "hero/rig/raven/whole_attack": {
+  "size": [
+   378,
+   344
+  ],
+  "anchor": [
+   194.0,
+   340.0
+  ]
+ },
+ "hero/rig/rose/foot": {
+  "size": [
+   54,
+   39
+  ],
+  "anchor": [
+   15.0,
+   11.0
+  ],
+  "rest": -0.0,
+  "len": 25
+ },
+ "hero/rig/rose/front_leg": {
+  "size": [
+   46,
+   140
+  ],
+  "anchor": [
+   18.0,
+   15.0
+  ],
+  "len": 121
+ },
+ "hero/rig/rose/mace": {
+  "size": [
+   83,
+   124
+  ],
+  "anchor": [
+   75.0,
+   5.0
+  ],
+  "at": [
+   -60,
+   -1
+  ]
+ },
+ "hero/rig/rose/shade_attack": {
+  "size": [
+   155,
+   61
+  ],
+  "anchor": [
+   75.0,
+   -12.0
+  ]
+ },
+ "hero/rig/rose/shade_front": {
+  "size": [
+   107,
+   46
+  ],
+  "anchor": [
+   50.0,
+   -16.0
+  ]
+ },
+ "hero/rig/rose/shin": {
+  "size": [
+   34,
+   70
+  ],
+  "anchor": [
+   20.0,
+   13.0
+  ],
+  "rest": 1.743,
+  "len": 46.69
+ },
+ "hero/rig/rose/thigh": {
+  "size": [
+   36,
+   85
+  ],
+  "anchor": [
+   16.0,
+   16.0
+  ],
+  "rest": 1.5057,
+  "len": 46.1
+ },
+ "hero/rig/rose/torso_attack": {
+  "size": [
+   385,
+   327
+  ],
+  "anchor": [
+   196.0,
+   230.0
+  ]
+ },
+ "hero/rig/rose/torso_front": {
+  "size": [
+   289,
+   302
+  ],
+  "anchor": [
+   98.0,
+   183.0
+  ],
+  "gap": 31
+ },
+ "hero/rig/silver/foot": {
+  "size": [
+   53,
+   39
+  ],
+  "anchor": [
+   14.0,
+   11.0
+  ],
+  "rest": -0.0,
+  "len": 25
+ },
+ "hero/rig/silver/front_leg": {
+  "size": [
+   46,
+   140
+  ],
+  "anchor": [
+   18.0,
+   15.0
+  ],
+  "len": 121
+ },
+ "hero/rig/silver/mace": {
+  "size": [
+   66,
+   119
+  ],
+  "anchor": [
+   57.0,
+   5.0
+  ],
+  "at": [
+   -55,
+   2
+  ]
+ },
+ "hero/rig/silver/shade_attack": {
+  "size": [
+   116,
+   46
+  ],
+  "anchor": [
+   59.0,
+   -8.0
+  ]
+ },
+ "hero/rig/silver/shade_front": {
+  "size": [
+   99,
+   46
+  ],
+  "anchor": [
+   46.0,
+   -16.0
+  ]
+ },
+ "hero/rig/silver/shin": {
+  "size": [
+   33,
+   70
+  ],
+  "anchor": [
+   19.0,
+   13.0
+  ],
+  "rest": 1.743,
+  "len": 46.69
+ },
+ "hero/rig/silver/thigh": {
+  "size": [
+   36,
+   85
+  ],
+  "anchor": [
+   16.0,
+   16.0
+  ],
+  "rest": 1.5057,
+  "len": 46.1
+ },
+ "hero/rig/silver/torso_attack": {
+  "size": [
+   376,
+   346
+  ],
+  "anchor": [
+   180.0,
+   246.0
+  ]
+ },
+ "hero/rig/silver/torso_front": {
+  "size": [
+   249,
+   283
+  ],
+  "anchor": [
+   115.0,
+   184.0
+  ],
+  "gap": 27
+ },
  "hero/skins/ash_attack": {
   "size": [
    373,

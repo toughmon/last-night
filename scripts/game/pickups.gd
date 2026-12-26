@@ -1,12 +1,14 @@
 class_name Pickups
 extends Node2D
-## Experience gems and field items.
+## Experience gems, coins and field items.
 
 const MAX_GEMS := 160
+const MAX_COINS := 50
 
 var game: Game
 var _live: Array = []
 var _gems := 0
+var _coins := 0
 
 
 func gem(at: Vector2, xp: int) -> void:
@@ -28,19 +30,31 @@ func drop(id: String, at: Vector2) -> void:
 	_put(id, at, 0)
 
 
-func _put(id: String, at: Vector2, xp: int) -> void:
+func coin(at: Vector2, worth: int) -> void:
+	if _coins >= MAX_COINS:
+		for p: Dictionary in _live:
+			if p.gold > 0 and not p.pull:
+				p.gold += worth
+				return
+	_coins += 1
+	_put("coins", at, 0, worth)
+
+
+func _put(id: String, at: Vector2, xp: int, worth := 0) -> void:
 	var s := Sprite2D.new()
 	s.texture = Art.tex("pickups/" + id)
 	at = game.arena.clamp_inside(at)
 	s.position = at
-	s.scale = Vector2.ONE * float(Db.PICKUPS[id].scale) * (0.72 if id == "gem_large" and xp < 8 else 1.0)
+	s.scale = Vector2.ONE * float(Db.PICKUPS[id].scale) * (0.72 if id == "gem_large" and xp < 8 else 1.0) * (0.58 if worth > 0 else 1.0)
+	if id == "coins":
+		s.modulate = Color(1.45, 1.3, 0.95)      # old gold drowns on warm floors
 	add_child(s)
-	_live.append({id = id, node = s, xp = xp, base = at, size = s.scale, t = randf() * 6.0, born = 0.0, pull = false, speed = 0.0, chest = id.begins_with("chest")})
+	_live.append({id = id, node = s, xp = xp, gold = worth, base = at, size = s.scale, t = randf() * 6.0, born = 0.0, pull = false, speed = 0.0, chest = id.begins_with("chest")})
 
 
 func vacuum() -> void:
 	for p: Dictionary in _live:
-		if p.xp > 0:
+		if p.xp > 0 or p.id == "coins":
 			p.pull = true
 
 
@@ -76,6 +90,10 @@ func _take(i: int) -> void:
 	if p.xp > 0:
 		_gems -= 1
 		game.gain_xp(p.xp)
+	elif p.gold > 0:
+		_coins -= 1
+		game.gain_gold(p.gold)
+		Sfx.play("coin", game.player.position)
 	else:
 		game.collect(p.id, game.player.position)
 
@@ -110,6 +128,16 @@ func clear() -> void:
 		p.node.queue_free()
 	_live.clear()
 	_gems = 0
+	_coins = 0
+
+
+## Gold still on its way to the hero when the last night ends.
+func loose_gold() -> float:
+	var sum := 0.0
+	for p: Dictionary in _live:
+		if p.id == "coins":
+			sum += p.gold if p.gold > 0 else Db.GOLD.pile * game.coin_worth()
+	return sum
 
 
 func count() -> int:

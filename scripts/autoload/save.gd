@@ -1,11 +1,14 @@
 extends Node
-## Persistent profile: soul stones, unlocked skins, gacha pity and options.
+## Persistent profile: gold and upgrades, soul stones, unlocked skins, gacha
+## pity and options.
 
 signal changed
 
 const PATH := "user://profile.json"
 
 var stones: int = Db.GACHA.start_stones
+var gold := 0
+var upgrades: Dictionary = {}      ## id -> levels bought
 var pity: int = Db.GACHA.pity     ## pulls left until a guaranteed legendary
 var unlocked: Array = ["default"]
 var skin: String = "default"
@@ -32,6 +35,13 @@ func load_profile() -> void:
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(path + ".broken"))
 		return
 	stones = maxi(0, int(data.get("stones", stones)))
+	gold = maxi(0, int(data.get("gold", 0)))
+	upgrades = {}
+	var bought: Variant = data.get("upgrades", {})
+	if typeof(bought) == TYPE_DICTIONARY:
+		for id: String in bought:
+			if Db.UPGRADES.has(id) and int(bought[id]) > 0:
+				upgrades[id] = mini(int(bought[id]), Db.UPGRADES[id].max)
 	pity = clampi(int(data.get("pity", pity)), 1, Db.GACHA.pity)
 	unlocked = ["default"]
 	for id: String in data.get("unlocked", []):
@@ -45,7 +55,7 @@ func load_profile() -> void:
 
 
 func store() -> void:
-	var data := {version = 1, stones = stones, pity = pity, unlocked = unlocked, skin = skin, best = best, options = options}
+	var data := {version = 1, gold = gold, upgrades = upgrades, stones = stones, pity = pity, unlocked = unlocked, skin = skin, best = best, options = options}
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -81,6 +91,39 @@ func record_run(chapter: int, time: float, kills: int, cleared: bool) -> void:
 	if cleared:
 		best.clears = int(best.clears) + 1
 	store()
+
+
+# -------------------------------------------------------------------- upgrades
+func upgrade_level(id: String) -> int:
+	return upgrades.get(id, 0)
+
+
+func can_buy_upgrade(id: String) -> bool:
+	var level := upgrade_level(id)
+	return level < Db.UPGRADES[id].max and gold >= Db.upgrade_cost(id, level)
+
+
+func buy_upgrade(id: String) -> bool:
+	if not can_buy_upgrade(id):
+		return false
+	gold -= Db.upgrade_cost(id, upgrade_level(id))
+	upgrades[id] = upgrade_level(id) + 1
+	store()
+	return true
+
+
+## How many different upgrades the player could buy right now.
+func upgrades_in_reach() -> int:
+	return Db.UPGRADES.keys().filter(can_buy_upgrade).size()
+
+
+## What a new run starts with: stat -> bonus.
+func upgrade_bonus() -> Dictionary:
+	var out: Dictionary = {}
+	for id: String in upgrades:
+		var u: Dictionary = Db.UPGRADES[id]
+		out[u.stat] = out.get(u.stat, 0.0) + u.per * upgrades[id]
+	return out
 
 
 # ----------------------------------------------------------------------- gacha

@@ -1,7 +1,7 @@
 extends Node
 ## Rule checks for the whole game. Every group is independent:
 ##   godot --headless --path . -- --test=all --profile=C:/tmp/test.json
-##   groups: gacha, build, save, content, input, flow
+##   groups: gacha, build, save, content, input, flow, hero, upgrade
 
 var _ok := 0
 var _bad := 0
@@ -22,7 +22,7 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--test="):
 			which = arg.trim_prefix("--test=")
-	for group: String in ["gacha", "build", "save", "content", "input", "flow"]:
+	for group: String in ["gacha", "build", "save", "content", "input", "flow", "hero", "upgrade"]:
 		if which == "all" or which == group:
 			await call("_test_" + group)
 	print("TESTS %s: %d passed, %d failed" % [which, _ok, _bad])
@@ -39,6 +39,8 @@ func check(what: String, passed: bool, detail: Variant = "") -> void:
 
 func _fresh() -> void:
 	Save.stones = Db.GACHA.start_stones
+	Save.gold = 0
+	Save.upgrades = {}
 	Save.pity = Db.GACHA.pity
 	Save.unlocked = ["default"]
 	Save.skin = "default"
@@ -310,7 +312,7 @@ func _test_input() -> void:
 	_main.home()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	for entry: Array in [["스킨", SkinsScreen], ["진화 도감", CodexScreen], ["설정", SettingsScreen], ["뽑기", GachaScreen]]:
+	for entry: Array in [["능력 강화", UpgradeScreen], ["스킨", SkinsScreen], ["진화 도감", CodexScreen], ["설정", SettingsScreen], ["뽑기", GachaScreen]]:
 		await _press(entry[0])
 		check("'%s' opens its screen" % entry[0], is_instance_of(_main._screen, entry[1]), _main._screen)
 		if entry[1] == GachaScreen:
@@ -449,7 +451,7 @@ func _test_flow() -> void:
 	check("the hero can fall", game.player.dead and game.state == Game.State.DEAD)
 	game.pilot = null
 	for i in 60 * 6:
-		if is_instance_valid(game) and not game._stones_paid:
+		if is_instance_valid(game) and not game._paid:
 			game.tick(1.0 / 60.0)
 	await get_tree().process_frame
 	check("falling still pays 100", Save.stones - held == 100, Save.stones - held)
@@ -457,3 +459,208 @@ func _test_flow() -> void:
 	await _press("다시 밤으로")
 	check("retry starts over at chapter 1", _main._screen is Game and _main._screen.chapter == 1 and _main._screen.level == 1)
 	_main.home()
+
+
+# ------------------------------------------------------------------------ hero
+## The knight has to walk on the floor, not glide over it, in every armour.
+func _test_hero() -> void:
+	const DT := 1.0 / 60.0
+	for skin: String in Db.SKINS:
+		var rig := HeroRig.new()
+		add_child(rig)
+		rig.setup(skin)
+		for dir: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+			var v := dir * float(Db.PLAYER.speed)
+			rig.facing = signf(dir.x) if dir.x != 0.0 else 1.0
+			for i in 40:
+				rig.tick(DT, v)
+			var slip := 0.0
+			var at := 0.0
+			var last := rig.feet.duplicate()
+			var steps := 0
+			var lifted := [0.0, 0.0]
+			var both_up := 0
+			for i in 120:
+				rig.tick(DT, v)
+				at = v.x * DT
+				steps += rig.landed.size()
+				for f in 2:
+					lifted[f] = maxf(lifted[f], rig.feet[f].z)
+					if dir.x != 0.0 and rig.feet[f].z < 0.01 and last[f].z < 0.01:
+						slip = maxf(slip, absf(rig.feet[f].x + at - last[f].x))
+				# in profile the height is that of the heel, which rises while the toes still stand
+				both_up += int(rig._view != HeroRig.View.SIDE and rig.feet[0].z > 1.0 and rig.feet[1].z > 1.0)
+				last = rig.feet.duplicate()
+			check("%s %s: planted feet do not slide" % [skin, dir], slip < 0.15, slip)
+			check("%s %s: both feet leave the floor in turn" % [skin, dir], minf(lifted[0], lifted[1]) > 4.0 and both_up == 0, [lifted, both_up])
+			check("%s %s: four to seven steps a second" % [skin, dir], steps >= 8 and steps <= 14, steps)
+		for i in 40:
+			rig.tick(DT, Vector2.ZERO)
+		var still: Array = rig.feet.duplicate()
+		for i in 60:
+			rig.tick(DT, Vector2.ZERO)
+		check(skin + ": stands still when stopped", still == rig.feet, [still, rig.feet])
+		var poses: Array = []
+		rig.wind_up()
+		var time := 0.0
+		while rig.busy() and time < 2.0:
+			rig.tick(DT, Vector2.ZERO)
+			time += DT
+			if time > HeroRig.WINDUP and rig._act == HeroRig.Act.WINDUP:
+				rig.strike()
+			var pose: String = rig._keys[rig._whole if rig._whole.visible else rig._torso] + (" raised" if rig._mace_turn > 1.0 and rig._mace.visible else "")
+			if not poses.has(pose):
+				poses.append(pose)
+		check(skin + ": draws back, strikes and recovers", poses.size() >= 2 and time > 0.3 and time < 0.6, [poses, time])
+		rig.free()
+
+	# the animation must not change how often the mace hits
+	var game := await _new_game()
+	game.spawner._elites.clear()
+	game.spawner._minis.clear()
+	game.spawner.boss_out = true
+	game.build.weapons = {mace = 1}
+	game.build.passives = {}
+	var foe := game.spawner.spawn("frost_knight", game.player.position + Vector2(60, 0))
+	foe.max_hp = 1.0e9
+	foe.hp = foe.max_hp
+	var hits := 0
+	var drawn := 0
+	var rig := game.player.rig
+	for i in 1200:
+		foe.position = game.player.position + Vector2(60, 0)
+		game.player.hp = game.player.max_hp
+		var before := rig._act
+		game.tick(DT)
+		if rig._act == HeroRig.Act.STRIKE and before != HeroRig.Act.STRIKE:
+			hits += 1
+			drawn += int(before == HeroRig.Act.WINDUP)
+	var expected := 20.0 / float(Db.WEAPONS.mace.cd[0])
+	check("the mace keeps its pace", absf(hits - expected) <= 1.5, [hits, expected])
+	check("every blow is drawn back first", drawn >= hits - 1, [drawn, hits])
+	game.queue_free()
+	await get_tree().process_frame
+
+
+# --------------------------------------------------------------------- upgrades
+func _test_upgrade() -> void:
+	_fresh()
+	# the shop
+	check("nothing can be bought without gold", Save.upgrades_in_reach() == 0 and not Save.buy_upgrade("might") and Save.upgrades.is_empty())
+	var total := 0
+	for id: String in Db.UPGRADES:
+		var u: Dictionary = Db.UPGRADES[id]
+		check("picture for " + id, Art.has(u.icon))
+		var price := Db.upgrade_cost(id, 0)
+		Save.gold = price - 1
+		check(id + ": one coin short is refused", not Save.buy_upgrade(id) and Save.gold == price - 1)
+		var last := 0
+		for level in int(u.max):
+			price = Db.upgrade_cost(id, level)
+			total += price
+			Save.gold = price
+			check("%s level %d costs exactly its price, more than the last" % [id, level + 1], price > last and Save.buy_upgrade(id) and Save.gold == 0 and Save.upgrade_level(id) == level + 1, price)
+			last = price
+		Save.gold = 1000000
+		check(id + ": stops at the highest level", not Save.buy_upgrade(id) and Save.gold == 1000000 and Save.upgrade_level(id) == u.max)
+		check(id + ": bonus reaches the run", is_equal_approx(Save.upgrade_bonus()[u.stat], u.per * u.max))
+	print("all upgrades together cost ", total)
+
+	# the profile
+	Save.gold = 777
+	Save.store()
+	_fresh()
+	Save.load_profile()
+	check("gold and upgrades survive a restart", Save.gold == 777 and Save.upgrade_level("might") == Db.UPGRADES.might.max)
+	var f := FileAccess.open(Save.path, FileAccess.WRITE)
+	f.store_string('{"stones": 40, "gold": -5, "upgrades": {"might": 999, "nonsense": 3, "vigor": -2}}')
+	f.close()
+	Save.load_profile()
+	check("nonsense upgrades are repaired", Save.gold == 0 and Save.upgrades == {might = Db.UPGRADES.might.max}, Save.upgrades)
+	f = FileAccess.open(Save.path, FileAccess.WRITE)
+	f.store_string('{"version": 1, "stones": 4321, "pity": 9, "unlocked": ["default", "rose"], "skin": "rose"}')
+	f.close()
+	Save.load_profile()
+	check("a profile from before the upgrades still loads", Save.stones == 4321 and Save.skin == "rose" and Save.gold == 0 and Save.upgrades.is_empty())
+
+	# in a run
+	_fresh()
+	var game := await _new_game()
+	var plain := {hp = game.player.max_hp, reach = game.player.pickup_radius(), dmg = game.arsenal._dmg("mace", 0)}
+	check("no upgrades, no bonus", is_equal_approx(plain.hp, Db.PLAYER.hp) and game.revives == 0)
+	await _close(game)
+	for id: String in Db.UPGRADES:
+		Save.upgrades[id] = Db.UPGRADES[id].max
+	game = await _new_game()
+	check("health grows", is_equal_approx(game.player.max_hp, plain.hp * 1.5) and is_equal_approx(game.player.hp, game.player.max_hp), game.player.max_hp)
+	check("damage grows", is_equal_approx(game.arsenal._dmg("mace", 0), plain.dmg * 1.4))
+	check("reach grows", is_equal_approx(game.player.pickup_radius(), plain.reach * 1.5))
+	game.spawner._elites.clear()
+	game.player.hp = 50.0
+	game.player.invuln = 99.0
+	for i in 120:
+		game.player.tick(1.0 / 60.0, Vector2.ZERO)
+	check("health comes back slowly", absf(game.player.hp - 51.5) < 0.05, game.player.hp)
+	var speed := 0.0
+	for i in 60:
+		game.player.tick(1.0 / 60.0, Vector2.RIGHT)
+		speed = game.player.velocity.x
+	check("the hero walks faster", is_equal_approx(speed, Db.PLAYER.speed * 1.12), speed)
+	game.player.invuln = 0.0
+	game.player.hp = 100.0
+	game.player.hurt(50.0, null)
+	check("armor softens blows", is_equal_approx(game.player.hp, 100.0 - 50.0 * 0.84), game.player.hp)
+	game.player.invuln = 0.0
+	game.player.hurt(1.0e6, null)
+	check("the hero rises once", not game.player.dead and game.state == Game.State.PLAY and is_equal_approx(game.player.hp, game.player.max_hp * 0.5) and game.revives == 0)
+	game.player.invuln = 0.0
+	game.player.hurt(1.0e6, null)
+	check("but only once", game.player.dead and game.state == Game.State.DEAD)
+	await _close(game)
+
+	# earning it
+	_fresh()
+	game = await _new_game()
+	game.build.weapons = {}
+	var coins := 0
+	seed(5)
+	for i in 1200:
+		game.pickups.clear()
+		game.strike(game.spawner.spawn("shadow_imp", game.player.position + Vector2(600, 0)), 1.0e7, "test", game.player.position, 0.0)
+		coins += game.pickups._live.filter(func(p: Dictionary) -> bool: return p.gold > 0).size()
+	check("about one enemy in twenty-five drops a coin", coins > 25 and coins < 75, coins)
+	game.pickups.clear()
+	game.gold = 0.0
+	game.pickups.coin(game.player.position, game.coin_worth())
+	game.pickups.drop("coins", game.player.position)
+	for i in 60:
+		game.pickups.tick(1.0 / 60.0)
+	check("coins and piles are picked up", is_equal_approx(game.gold, Db.GOLD.coin[0] * (1.0 + Db.GOLD.pile)), game.gold)
+	for i in 80:
+		game.pickups.coin(game.player.position + Vector2(900, 0), 6)
+	var worth := game.pickups.loose_gold()
+	check("the floor holds a limited number of coins and loses none", game.pickups._coins == Pickups.MAX_COINS and is_equal_approx(worth, 480.0), worth)
+	game.gold = 0.0
+	game.pickups.vacuum()
+	for i in 240:
+		game.pickups.tick(1.0 / 60.0)
+	check("the magnet brings gold too", is_equal_approx(game.gold, 480.0) and game.pickups._coins == 0, game.gold)
+	var stones := Save.stones
+	game.stones = 12.0
+	game.abandon()
+	check("leaving keeps what was earned", Save.gold == 480 and Save.stones == stones + 12, [Save.gold, Save.stones])
+	await _close(game)
+
+	# on screen: result, shop, title
+	_fresh()
+	Save.gold = 250
+	_main._on_run_ended({cleared = false, chapter = 1, time = 60.0, kills = 10, level = 2, stones = 110, gold = 250, damage = {mace = 10.0}, weapons = {mace = 1}, passives = {}})
+	await get_tree().process_frame
+	await _press("능력 강화")
+	check("the result screen leads to the upgrades", _main._screen is UpgradeScreen)
+	await _press("금화 100")
+	check("a tap buys an upgrade", Save.gold == 150 and Save.upgrade_level("might") == 1, [Save.gold, Save.upgrades])
+	check("what is too dear is greyed out", _button(_main, "금화 5,000").disabled and not _button(_main, "금화 80").disabled)
+	await _press("뒤로")
+	check("back leads to the title", _main._screen is TitleScreen and _main._screen._gold.text == "금화 150", _main._screen)
+	DirAccess.remove_absolute(Save.path)

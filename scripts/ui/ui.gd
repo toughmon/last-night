@@ -66,6 +66,21 @@ static func button(text: String, size := Vector2(380, 84), font_size := 30, prim
 	return b
 
 
+## Button to the upgrades, with the number of those the player can pay for.
+static func upgrade_button(size: Vector2, font_size: int) -> OrnateButton:
+	var b := button("능력 강화", size, font_size)
+	var n := Save.upgrades_in_reach()
+	if n > 0:
+		var seal := picture(Art.tex("ui/badge"), Vector2(50, 53))
+		seal.position = Vector2(size.x - 42, -16)
+		b.add_child(seal)
+		var count := label(str(n), 21, GOLD, HEAVY)
+		count.position = seal.position
+		count.size = Vector2(50, 53)
+		b.add_child(count)
+	return b
+
+
 static func full(c: Control) -> Control:
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return c

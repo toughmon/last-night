@@ -17,6 +17,8 @@ var frame := 0
 var freeze_time := 0.0     ## pocket watch
 var kills := 0
 var stones := 0.0
+var gold := 0.0
+var revives := 0
 var level := 1
 var xp := 0.0
 var pending_levels := 0
@@ -38,7 +40,7 @@ var _shake := 0.0
 var _slowmo := 0.0
 var _state_time := 0.0
 var _hurt_glow := 0.0
-var _stones_paid := false
+var _paid := false
 var _sweep := false          ## clear all hazards once this tick's loops are done
 
 @onready var ground: Sprite2D = $Ground
@@ -67,6 +69,8 @@ func _ready() -> void:
 	spawner.game = self
 	build.rng.randomize()
 	build.weapons["mace"] = 1
+	build.base = Save.upgrade_bonus()
+	revives = roundi(build.stat("revive"))
 	player.setup(self, Save.skin)
 	start_chapter(chapter)
 
@@ -147,6 +151,7 @@ func tick(dt: float) -> void:
 	pickups.tick(dt)
 	fx.tick(dt)
 	arena.tick(dt)
+	shadows.tick(dt)
 	if _sweep:
 		_sweep = false
 		telegraphs.clear()
@@ -276,6 +281,8 @@ func _kill(e: Enemy) -> void:
 	match e.rank:
 		Enemy.Rank.NORMAL:
 			pickups.gem(spot, e.xp)
+			if randf() < Db.GOLD.chance * (1.0 + build.stat("luck")):
+				pickups.coin(spot - Vector2(18, 0), coin_worth())
 			if randf() < 0.014 * (1.0 + build.stat("luck")):
 				pickups.drop(_random_drop(), spot + Vector2(20, 0))
 			if randf() < 0.4:
@@ -285,6 +292,7 @@ func _kill(e: Enemy) -> void:
 			for i in 6:
 				pickups.gem(spot + Vector2.from_angle(TAU * i / 6.0) * 46.0, ceili(e.xp / 6.0))
 			pickups.drop("chest_wood", spot)
+			_scatter_gold(spot, Db.GOLD.elite)
 			fx.burst("bone_shards", spot - Vector2(0, 60), 0.75, Color.WHITE, 0.45)
 			shake(6.0)
 			Sfx.play("die_big", spot)
@@ -292,10 +300,27 @@ func _kill(e: Enemy) -> void:
 			for i in 10:
 				pickups.gem(spot + Vector2.from_angle(TAU * i / 10.0) * 74.0, ceili(e.xp / 10.0))
 			pickups.drop("chest_iron", spot)
+			_scatter_gold(spot, Db.GOLD.miniboss)
 			fx.burst("bone_shards", spot - Vector2(0, 110), 1.3, Color.WHITE, 0.55)
 			shake(11.0)
 			_slowmo = 0.35
 			Sfx.play("die_big", spot)
+
+
+## What a single coin is worth in this chapter.
+func coin_worth() -> int:
+	return Db.GOLD.coin[chapter - 1]
+
+
+func _scatter_gold(at: Vector2, coins: int) -> void:
+	for i in coins:
+		pickups.coin(at + Vector2.from_angle(TAU * i / coins + 0.4) * randf_range(50.0, 110.0), coin_worth())
+
+
+func gain_gold(amount: float) -> float:
+	amount *= 1.0 + build.stat("greed") + build.stat("gold")
+	gold += amount
+	return amount
 
 
 func _random_drop() -> String:
@@ -357,6 +382,7 @@ func _on_boss_dead(e: Enemy) -> void:
 			other.start_dying(0.5)
 			_dying.append(other)
 			pickups.gem(other.position, other.xp)
+	_scatter_gold(e.position, Db.GOLD.boss)
 	pickups.vacuum()
 	_state_time = 0.0
 	if chapter >= Db.LAST_CHAPTER:
@@ -388,6 +414,16 @@ func on_player_hurt(amount: float) -> void:
 	Sfx.play("hurt", player.position)
 	if Save.options.vibrate and OS.has_feature("mobile"):
 		Input.vibrate_handheld(35)
+
+
+func on_player_revived() -> void:
+	fx.burst("holy_light", player.position - Vector2(0, 40), 3.2, Color(1, 0.92, 0.72, 0.75), 0.9, {add = true, must = true})
+	for e: Enemy in grid.in_circle(player.position, 260.0):
+		if e.rank < Enemy.Rank.MINIBOSS:
+			e.knock += (e.position - player.position).normalized() * 620.0
+	hud.banner("다시 일어서다", "아직 밤은 끝나지 않았다", Color(0.98, 0.84, 0.5))
+	Sfx.play("holy", player.position)
+	shake(9.0)
 
 
 func on_player_dead() -> void:
@@ -425,8 +461,8 @@ func take_choice(choice: Dictionary) -> void:
 	match choice.kind:
 		"heal":
 			player.heal(player.max_hp * 0.3)
-		"stones":
-			stones += 25.0
+		"gold":
+			gain_gold(Db.GOLD.card * coin_worth())
 		_:
 			build.apply(choice)
 			player.refresh_stats()
@@ -446,20 +482,18 @@ func collect(id: String, at: Vector2) -> void:
 		"chest_wood", "chest_iron", "chest_legend":
 			var rolls: int = {chest_wood = 1, chest_iron = 2, chest_legend = 3}[id]
 			var gained := build.open_chest(rolls)
-			stones += {chest_wood = 10, chest_iron = 30, chest_legend = 80}[id]
+			gain_gold(Db.GOLD[id] * coin_worth())
 			player.refresh_stats()
 			Sfx.play("chest", at)
 			for g: Dictionary in gained:
 				if g.kind == "evolve":
 					evolved(g.id)
-				elif g.kind == "stones":
-					stones += 25.0
+				elif g.kind == "gold":
+					gain_gold(Db.GOLD.card * coin_worth())
 			if pilot == null:
 				hud.show_chest(id, gained)
 		"coins":
-			var amount: float = Db.REWARD.coins * (1.0 + build.stat("greed"))
-			stones += amount
-			fx.text(above, "영혼석 +%d" % roundi(amount), Color(0.8, 0.7, 1.0))
+			fx.text(above, "금화 +%d" % roundi(gain_gold(Db.GOLD.pile * coin_worth())), Color(1.0, 0.82, 0.42))
 			Sfx.play("coin", at)
 		"chicken", "potion":
 			var amount := player.max_hp * (0.35 if id == "chicken" else 0.18)
@@ -469,7 +503,7 @@ func collect(id: String, at: Vector2) -> void:
 			Sfx.play("heal", at)
 		"magnet":
 			pickups.vacuum()
-			fx.text(above, "모든 경험을 끌어모은다", Color(0.6, 0.75, 1.0))
+			fx.text(above, "경험과 금화를 끌어모은다", Color(0.6, 0.75, 1.0))
 			Sfx.play("magnet", at)
 		"bomb":
 			fx.burst("shock_ring", at, 2.6, Color(1.0, 0.82, 0.7, 0.85), 0.55, {floor = true, grow = 0.8, must = true})
@@ -494,23 +528,27 @@ func collect(id: String, at: Vector2) -> void:
 
 # ------------------------------------------------------------------------- end
 func _finish(cleared: bool) -> void:
-	if _stones_paid:
+	if _paid:
 		return
-	_stones_paid = true
 	set_process(false)
-	var earned := roundi(stones)
-	Save.stones += earned
-	Save.record_run(chapter, total_time, kills, cleared)
+	if cleared:
+		gain_gold(pickups.loose_gold())
+	_pay(cleared)
 	if pilot != null:
 		pilot.end("cleared" if cleared else "dead")
-	run_ended.emit({cleared = cleared, chapter = chapter, time = total_time, kills = kills, level = level, stones = earned,
+	run_ended.emit({cleared = cleared, chapter = chapter, time = total_time, kills = kills, level = level, stones = roundi(stones), gold = roundi(gold),
 		damage = damage_by, weapons = build.weapons, passives = build.passives})
 
 
 ## Leaving through the pause menu still pays for the enemies already slain.
 func abandon() -> void:
-	if not _stones_paid:
-		_stones_paid = true
-		Save.stones += roundi(stones)
-		Save.record_run(chapter, total_time, kills, false)
+	if not _paid:
+		_pay(false)
 	quit_requested.emit()
+
+
+func _pay(cleared: bool) -> void:
+	_paid = true
+	Save.stones += roundi(stones)
+	Save.gold += roundi(gold)
+	Save.record_run(chapter, total_time, kills, cleared)     # writes the profile

@@ -15,6 +15,8 @@ func _ready() -> void:
 		_pilot_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	if _pilot_args.has("tour"):
 		add_child(load("res://scripts/debug/tour.gd").new())
+	elif _pilot_args.has("hero"):
+		add_child(load("res://scripts/debug/hero_sheet.gd").new(_pilot_args))
 	elif _pilot_args.has("test"):
 		add_child(load("res://scripts/debug/tests.gd").new())
 	elif _pilot_args.has("autoplay"):
@@ -50,6 +52,8 @@ func open(which: String) -> void:
 			s = GachaScreen.new()
 		"codex":
 			s = CodexScreen.new()
+		"upgrades":
+			s = UpgradeScreen.new()
 		_:
 			s = SettingsScreen.new()
 	s.closed.connect(home)
@@ -73,5 +77,6 @@ func _on_run_ended(result: Dictionary) -> void:
 	r.result = result
 	r.retry_pressed.connect(play)
 	r.closed.connect(home)
+	r.open_pressed.connect(open)
 	Sfx.music("title")
 	_show(r)

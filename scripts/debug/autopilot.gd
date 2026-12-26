@@ -60,6 +60,12 @@ func _setup() -> void:
 		for i in [0, 14, 23, 30, 36][game.chapter - 1]:
 			game.level += 1
 			game.build.apply(choose(game.build.roll(3)))
+	if _start.has("upgrades"):      # that many levels of every permanent upgrade
+		game.build.base = {}
+		for id: String in Db.UPGRADES:
+			var u: Dictionary = Db.UPGRADES[id]
+			game.build.base[u.stat] = u.per * mini(int(_start.upgrades), u.max)
+		game.revives = roundi(game.build.stat("revive"))
 	if _start.has("time"):
 		game.time = float(_start.time)
 	game.player.refresh_stats()
@@ -69,7 +75,7 @@ func _setup() -> void:
 
 func choose(choices: Array) -> Dictionary:
 	if _start.has("bench") and _ready_to_play:
-		return {kind = "stones", id = "coins", level = 0}
+		return {kind = "gold", id = "coins", level = 0}
 	var best: Dictionary = choices[0]
 	var best_score := -1.0
 	for c: Dictionary in choices:
@@ -168,7 +174,8 @@ func on_frame() -> void:
 		await RenderingServer.frame_post_draw
 		if is_instance_valid(game) and game.is_inside_tree():
 			var img := game.get_viewport().get_texture().get_image()
-			img.save_png("%s/c%d_%03d.png" % [_shots, game.chapter, int(game.time)])
+			var stamp := "%03d" % int(game.time) if _every >= 1.0 else "%06d" % int(game.time * 1000.0)
+			img.save_png("%s/c%d_%s.png" % [_shots, game.chapter, stamp])
 		_busy = false
 	if game.total_time >= _until:
 		end("until")
@@ -184,8 +191,8 @@ func report(tag: String) -> void:
 	tick_usec = 0
 	tick_count = 0
 	_times.clear()
-	print("BOT %s ch=%d t=%d total=%d lv=%d hp=%d/%d kills=%d alive=%d peak=%d shots=%d gems=%d boss=%s frame(med/p99/max)=%sms tick=%.2fms build=%s %s" % [tag, game.chapter, game.time, game.total_time, game.level,
-		game.player.hp, game.player.max_hp, game.kills, game.enemies.size(), _peak, game.shots.count(), game.pickups.count(),
+	print("BOT %s ch=%d t=%d total=%d lv=%d hp=%d/%d gold=%d kills=%d alive=%d peak=%d shots=%d gems=%d boss=%s frame(med/p99/max)=%sms tick=%.2fms build=%s %s" % [tag, game.chapter, game.time, game.total_time, game.level,
+		game.player.hp, game.player.max_hp, game.gold, game.kills, game.enemies.size(), _peak, game.shots.count(), game.pickups.count(),
 		("%d%%" % (100.0 * game.boss.hp / game.boss.max_hp)) if game.boss != null else "-", spread, tick_ms, str(game.build.weapons).replace(" ", ""), str(game.build.passives).replace(" ", "")])
 	_peak = 0
 

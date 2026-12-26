@@ -18,6 +18,7 @@ var _hp_text: Label
 var _timer: Label
 var _kills: Label
 var _stones: Label
+var _gold: Label
 var _slots_w: Array = []
 var _slots_p: Array = []
 var _stick: Joystick
@@ -115,23 +116,32 @@ func _build_top() -> void:
 	top.add_child(_timer)
 
 	var skull := Ui.label("처치", 18, Ui.DIM)
-	skull.position = Vector2(496, 46)
-	skull.size = Vector2(44, 26)
+	skull.position = Vector2(484, 34)
+	skull.size = Vector2(56, 24)
 	top.add_child(skull)
 	_kills = Ui.label("0", 22, Ui.PARCHMENT, Ui.HEAVY)
 	_kills.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_kills.position = Vector2(544, 46)
-	_kills.size = Vector2(90, 26)
+	_kills.position = Vector2(544, 34)
+	_kills.size = Vector2(90, 24)
 	top.add_child(_kills)
 	var soul := Ui.label("영혼석", 18, Ui.DIM)
-	soul.position = Vector2(480, 74)
-	soul.size = Vector2(60, 26)
+	soul.position = Vector2(480, 57)
+	soul.size = Vector2(60, 24)
 	top.add_child(soul)
 	_stones = Ui.label("0", 22, Ui.VIOLET, Ui.HEAVY)
 	_stones.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_stones.position = Vector2(544, 74)
-	_stones.size = Vector2(120, 26)
+	_stones.position = Vector2(544, 57)
+	_stones.size = Vector2(120, 24)
 	top.add_child(_stones)
+	var coin := Ui.label("금화", 18, Ui.DIM)
+	coin.position = Vector2(484, 80)
+	coin.size = Vector2(56, 24)
+	top.add_child(coin)
+	_gold = Ui.label("0", 22, Ui.GOLD, Ui.HEAVY)
+	_gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_gold.position = Vector2(544, 80)
+	_gold.size = Vector2(120, 24)
+	top.add_child(_gold)
 
 	for i in Db.MAX_WEAPONS:
 		_slots_w.append(_slot(top, Vector2(12 + i * 50, 104), 46))
@@ -190,6 +200,7 @@ func refresh(dt: float) -> void:
 	_level.text = str(game.level)
 	_kills.text = Ui.commas(game.kills)
 	_stones.text = Ui.commas(int(game.stones))
+	_gold.text = Ui.commas(int(game.gold))
 	_timer.text = "보스" if game.time >= Db.BOSS_TIME else Ui.clock(ceilf(Db.BOSS_TIME - game.time))
 	if _boss != null:
 		_bar_boss.value = _boss.hp / _boss.max_hp

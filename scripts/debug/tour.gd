@@ -25,10 +25,12 @@ func _wait(seconds: float) -> void:
 func _run() -> void:
 	var main := get_parent()
 	Save.stones = 9000
+	Save.gold = 1250
+	Save.upgrades = {might = 4, vigor = 3, armor = 1, pickup = 5, crit = 1}
 	main.home()
 	await _wait(0.8)
 	await _shot("title")
-	for id: String in ["skins", "codex", "settings", "gacha"]:
+	for id: String in ["upgrades", "skins", "codex", "settings", "gacha"]:
 		main.open(id)
 		await _wait(0.6)
 		await _shot(id)
@@ -75,7 +77,7 @@ func _run() -> void:
 	await _shot("pause")
 	game.hud.close_modal()
 	for won: bool in [false, true]:
-		main._on_run_ended({cleared = won, chapter = 5 if won else 3, time = 754.0, kills = 2310, level = 34, stones = 2910,
+		main._on_run_ended({cleared = won, chapter = 5 if won else 3, time = 754.0, kills = 2310, level = 34, stones = 2910, gold = 1385,
 			damage = {mace = 91234.0, crossbow = 40210.0, holywater = 22000.0, spear = 9000.0, bell = 3000.0}, weapons = {mace = 7, crossbow = 5, holywater = 4, spear = 3, bell = 1}, passives = {}})
 		await _wait(1.2)
 		await _shot("result_won" if won else "result_dead")

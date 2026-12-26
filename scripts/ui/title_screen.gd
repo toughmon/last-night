@@ -5,6 +5,7 @@ signal start_pressed
 signal open_pressed(screen: String)
 
 var _stones: Label
+var _gold: Label
 var _hero: TextureRect
 
 
@@ -29,7 +30,7 @@ func _ready() -> void:
 	breathe.tween_property(foe, "position:y", 160.0, 3.2).set_trans(Tween.TRANS_SINE)
 	breathe.tween_property(foe, "position:y", 176.0, 3.2).set_trans(Tween.TRANS_SINE)
 	_hero = Ui.picture(null, Vector2(470, 500))
-	_hero.position = Vector2(125, 432)
+	_hero.position = Vector2(125, 396)
 	stage.add_child(_hero)
 	var fade := TextureRect.new()
 	var g := Gradient.new()
@@ -61,17 +62,26 @@ func _ready() -> void:
 
 	_stones = Ui.label("", 26, Ui.VIOLET, Ui.HEAVY)
 	_stones.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_stones.position = Vector2(380, 16)
-	_stones.size = Vector2(320, 36)
+	_stones.position = Vector2(480, 16)
+	_stones.size = Vector2(220, 36)
 	stage.add_child(_stones)
+	_gold = Ui.label("", 26, Ui.GOLD, Ui.HEAVY)
+	_gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_gold.position = Vector2(20, 16)
+	_gold.size = Vector2(320, 36)
+	stage.add_child(_gold)
 
 	var start := Ui.button("밤으로 들어간다", Vector2(460, 104), 36, true)
-	start.position = Vector2(130, 916)
+	start.position = Vector2(130, 872)
 	start.pressed.connect(start_pressed.emit)
 	stage.add_child(start)
-	var specs := [["스킨", "skins", Vector2(130, 1034)], ["뽑기", "gacha", Vector2(366, 1034)], ["진화 도감", "codex", Vector2(130, 1126)], ["설정", "settings", Vector2(366, 1126)]]
+	var grow := Ui.upgrade_button(Vector2(460, 80), 29)
+	grow.position = Vector2(130, 984)
+	grow.pressed.connect(open_pressed.emit.bind("upgrades"))
+	stage.add_child(grow)
+	var specs := [["스킨", "skins", Vector2(130, 1072)], ["뽑기", "gacha", Vector2(366, 1072)], ["진화 도감", "codex", Vector2(130, 1152)], ["설정", "settings", Vector2(366, 1152)]]
 	for s: Array in specs:
-		var b := Ui.button(s[0], Vector2(224, 80), 27)
+		var b := Ui.button(s[0], Vector2(224, 74), 26)
 		b.position = s[2]
 		b.pressed.connect(func() -> void: open_pressed.emit(s[1]))
 		stage.add_child(b)
@@ -80,7 +90,7 @@ func _ready() -> void:
 		if int(Save.best.clears) > 0:
 			record = "새벽을 본 횟수 %d · 최다 처치 %s" % [int(Save.best.clears), Ui.commas(int(Save.best.kills))]
 		var r := Ui.label(record, 21, Ui.DIM)
-		r.position = Vector2(0, 1220)
+		r.position = Vector2(0, 1236)
 		r.size = Vector2(720, 30)
 		stage.add_child(r)
 	Save.changed.connect(_refresh)
@@ -94,4 +104,5 @@ func _notification(what: int) -> void:
 
 func _refresh() -> void:
 	_stones.text = "영혼석 %s" % Ui.commas(Save.stones)
+	_gold.text = "금화 %s" % Ui.commas(Save.gold)
 	_hero.texture = Art.tex("portrait/" + Save.skin)

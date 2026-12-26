@@ -110,7 +110,7 @@ const PASSIVES := {
 	hourglass = {name = "모래시계", desc = "무기 재사용 시간 -6%", stat = "haste", per = 0.06},
 	whetstone = {name = "숫돌", desc = "무기 피해 +12%", stat = "might", per = 0.12},
 	clover = {name = "클로버 브로치", desc = "행운 +20%, 아이템이 더 자주 나온다", stat = "luck", per = 0.20},
-	purse = {name = "돈주머니", desc = "영혼석 획득 +20%", stat = "greed", per = 0.20},
+	purse = {name = "돈주머니", desc = "영혼석과 금화 획득 +20%", stat = "greed", per = 0.20},
 	heart = {name = "철 심장 펜던트", desc = "최대 체력 +18%", stat = "vigor", per = 0.18},
 	fangs = {name = "흡혈 송곳니", desc = "적 처치 시 3% 확률로 체력 회복", stat = "leech", per = 0.03},
 	monocle = {name = "올빼미 눈 모노클", desc = "치명타 확률 +7%", stat = "crit", per = 0.07},
@@ -265,7 +265,47 @@ const GACHA := {
 	dupe_skin = 100, dupe_legend = 1000, stone_min = 50, stone_max = 200,
 }
 const LEVEL_HEAL := 0.08     ## share of max health restored by each level-up
-const REWARD := {kill = 1, death = 100, clear = 500, coins = 10}
+const REWARD := {kill = 1, death = 100, clear = 500}     ## soul stones
+
+# ------------------------------------------------------- gold, permanent upgrades
+## Gold lies on the floor and has to be picked up. `coin` is the worth of one
+## coin per chapter; the others say how many coins something is worth.
+const GOLD := {
+	chance = 0.04, coin = [5, 6, 7, 8, 10],
+	pile = 6, elite = 3, miniboss = 7, boss = 16, card = 5,
+	chest_wood = 2, chest_iron = 5, chest_legend = 10,
+}
+## Bought between runs and kept forever. Works like a passive: `per` is added to
+## `stat` for every level. A level costs base * UPGRADE_GROWTH ^ (levels owned).
+const UPGRADES := {
+	might = {name = "공격력", icon = "icons/whetstone", stat = "might", per = 0.04, max = 10, base = 100},
+	vigor = {name = "최대 체력", icon = "icons/heart", stat = "vigor", per = 0.05, max = 10, base = 80},
+	armor = {name = "방어력", icon = "icons/armor", stat = "armor", per = 0.02, max = 8, base = 120, sign = -1, label = "받는 피해 "},
+	regen = {name = "체력 재생", icon = "pickups/potion", stat = "regen", per = 0.15, max = 5, base = 200, label = "초당 ", format = "%.2f"},
+	haste = {name = "공격 속도", icon = "icons/hourglass", stat = "haste", per = 0.02, max = 6, base = 200, sign = -1, label = "재사용 시간 "},
+	crit = {name = "치명타 확률", icon = "icons/monocle", stat = "crit", per = 0.015, max = 6, base = 150},
+	speed = {name = "이동 속도", icon = "icons/boots", stat = "speed", per = 0.02, max = 6, base = 100},
+	pickup = {name = "획득 범위", icon = "icons/magnet", stat = "pickup", per = 0.10, max = 5, base = 60},
+	growth = {name = "경험치 획득", icon = "icons/scroll", stat = "growth", per = 0.03, max = 8, base = 120},
+	luck = {name = "행운", icon = "icons/clover", stat = "luck", per = 0.08, max = 5, base = 80},
+	gold = {name = "금화 획득", icon = "icons/purse", stat = "gold", per = 0.08, max = 8, base = 100},
+	revive = {name = "부활", icon = "pickups/rosary", stat = "revive", per = 1.0, max = 1, base = 5000, label = "쓰러지면 한 번 되살아난다"},
+}
+const UPGRADE_GROWTH := 1.5
+
+
+func upgrade_cost(id: String, level: int) -> int:
+	return roundi(UPGRADES[id].base * pow(UPGRADE_GROWTH, level) / 10.0) * 10
+
+
+## What `level` levels give, e.g. "+12%". The screen puts `label` in front.
+func upgrade_text(id: String, level: int) -> String:
+	var u: Dictionary = UPGRADES[id]
+	var amount: float = u.per * level
+	var mark := "" if level == 0 else ("-" if u.get("sign", 1) < 0 else "+")
+	if u.has("format"):
+		return mark + u.format % amount
+	return mark + String.num(amount * 100.0, 1).trim_suffix(".0") + "%"
 
 
 func xp_needed(level: int) -> int:

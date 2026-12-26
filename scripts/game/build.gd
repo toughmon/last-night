@@ -4,11 +4,12 @@ extends RefCounted
 
 var weapons: Dictionary = {}   ## id -> level (WEAPON_EVOLVED = final form)
 var passives: Dictionary = {}  ## id -> level
+var base: Dictionary = {}      ## stat -> bonus from permanent upgrades
 var rng := RandomNumberGenerator.new()
 
 
 func stat(name: String) -> float:
-	var total := 0.0
+	var total: float = base.get(name, 0.0)
 	for id: String in passives:
 		if Db.PASSIVES[id].stat == name:
 			total += Db.PASSIVES[id].per * passives[id]
@@ -57,7 +58,7 @@ func roll(count: int) -> Array:
 				pool.remove_at(i)
 				break
 	if picks.is_empty():
-		picks = [{kind = "heal", id = "chicken", level = 0}, {kind = "stones", id = "coins", level = 0}]
+		picks = [{kind = "heal", id = "chicken", level = 0}, {kind = "gold", id = "coins", level = 0}]
 	return picks
 
 
@@ -87,7 +88,7 @@ func open_chest(rolls: int) -> Array:
 				if passives[id] < Db.PASSIVE_MAX:
 					pool.append({kind = "passive", id = id, level = passives[id] + 1})
 			if pool.is_empty():
-				out.append({kind = "stones", id = "coins", level = 0})
+				out.append({kind = "gold", id = "coins", level = 0})
 				continue
 			pick = pool[rng.randi() % pool.size()]
 		apply(pick)

@@ -26,6 +26,11 @@ func tex(key: String) -> Texture2D:
 	return t
 
 
+## Everything the asset tools noted down about a picture.
+func info(key: String) -> Dictionary:
+	return _manifest[key]
+
+
 ## Pixel in the texture that stands on the ground.
 func anchor(key: String) -> Vector2:
 	var a: Array = _manifest[key].anchor

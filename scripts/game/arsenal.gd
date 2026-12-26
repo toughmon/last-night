@@ -29,6 +29,10 @@ func tick(dt: float) -> void:
 			var i: int = game.build.weapons[id] - 1
 			var wait: float = call("_" + id, i)
 			_cd[id] = wait * (haste if wait > 0.12 else 1.0)
+	if game.build.weapons.has("mace") and _cd.mace < HeroRig.WINDUP and not game.player.rig.busy():
+		var foe := _aim(_n("mace", "area", game.build.weapons.mace - 1) * 1.25)
+		if foe != null:
+			game.player.wind_up(foe.position - game.player.position)
 	_tick_aura(dt)
 	_tick_shields(dt)
 	_tick_rings(dt)
@@ -146,6 +150,7 @@ func _blood(i: int) -> float:
 		var to := foe.position + foe.knock * 0.1
 		game.shots.fire("blood", "weapons/blood_1", _hand(), Vector2.RIGHT, 0.21, 0.0, 0.0, {mode = Shots.Mode.LOB, to = to, arc = 95.0, life = 0.42, spin = 9.0,
 			on_land = _blood_burst.bind(to, area, _dmg("blood", i), leech)})
+	game.player.throw(foes[0].position - game.player.position)
 	Sfx.play("throw", _hand())
 	return _n("blood", "cd", i)
 
@@ -198,6 +203,7 @@ func _whip(i: int) -> float:
 			if along > -e.radius and along < length + e.radius and absf(d.dot(dir.orthogonal())) < 40.0 + e.radius and not seen.has(e.uid):
 				seen[e.uid] = true
 				game.strike(e, _dmg("whip", i), "whip", at, 130.0)
+	game.player.throw(dirs[0])
 	Sfx.play("whip", at)
 	return _n("whip", "cd", i)
 
@@ -217,6 +223,7 @@ func _scythe(i: int) -> float:
 	for k in n:
 		game.shots.fire("scythe", key, _hand(), Vector2.from_angle(a + TAU * k / n) * (640.0 if not evolved else 700.0), size * 2.0 / 195.0 if not evolved else size * 2.0 / 285.0, size, _dmg("scythe", i),
 			{mode = Shots.Mode.RETURN, pierce = 999, spin = 17.0, life = 1.7 if not evolved else 2.4, knock = 45.0, hit_gap = 0.32})
+	game.player.throw(foe.position - game.player.position)
 	Sfx.play("scythe", _hand())
 	return _n("scythe", "cd", i)
 
@@ -239,6 +246,7 @@ func _crossbow(i: int) -> float:
 			var d := dir.rotated((k - (n - 1) * 0.5) * 0.2)
 			game.shots.fire("crossbow", "effects/silver_bolt", from, d * 940.0, 0.2, 15.0, _dmg("crossbow", i), {aim = 0.72, pierce = int(_n("crossbow", "pierce", i)), life = 0.9, knock = 70.0})
 		Sfx.play("bolt", from)
+	game.player.throw(dir)
 	return _n("crossbow", "cd", i)
 
 
@@ -255,6 +263,7 @@ func _holywater(i: int) -> float:
 			game.fx.burst("water_splash", to - Vector2(0, 30), _n("holywater", "area", i) / 190.0, Color(1.1, 1.15, 1.2), 0.35)
 			Sfx.play("splash", to)
 		game.shots.fire("holywater", "weapons/holywater_1" if not evolved else "weapons/holywater_evolved", _hand(), Vector2.RIGHT, 0.2, 0.0, 0.0, {mode = Shots.Mode.LOB, to = to, arc = 130.0, life = 0.5, spin = 8.0 if not evolved else 1.0, on_land = land})
+	game.player.throw(foes[0].position - game.player.position)
 	Sfx.play("throw", _hand())
 	return _n("holywater", "cd", i)
 
@@ -282,6 +291,7 @@ func _spear(i: int) -> float:
 			var d := dir if k == 0 else -dir
 			game.shots.fire("spear", "weapons/spear_1", from, d * 860.0, 0.42, _n("spear", "area", i), _dmg("spear", i), {aim = 0.98, pierce = 999, life = 0.85, knock = 110.0})
 		Sfx.play("spear", from)
+	game.player.throw(dir)
 	return _n("spear", "cd", i)
 
 
