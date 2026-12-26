@@ -1,0 +1,3362 @@
+{
+ "boss/ch1/attack": {
+  "size": [
+   333,
+   557
+  ],
+  "anchor": [
+   178,
+   553
+  ]
+ },
+ "boss/ch1/awakened": {
+  "size": [
+   487,
+   588
+  ],
+  "anchor": [
+   241,
+   582
+  ]
+ },
+ "boss/ch1/awakened_act": {
+  "size": [
+   649,
+   548
+  ],
+  "anchor": [
+   328,
+   543
+  ]
+ },
+ "boss/ch1/defeat": {
+  "size": [
+   538,
+   366
+  ],
+  "anchor": [
+   261,
+   360
+  ]
+ },
+ "boss/ch1/idle": {
+  "size": [
+   339,
+   497
+  ],
+  "anchor": [
+   172,
+   491
+  ]
+ },
+ "boss/ch1/impact": {
+  "size": [
+   580,
+   538
+  ],
+  "anchor": [
+   276,
+   531
+  ]
+ },
+ "boss/ch1/move": {
+  "size": [
+   482,
+   513
+  ],
+  "anchor": [
+   293,
+   507
+  ]
+ },
+ "boss/ch1/special": {
+  "size": [
+   580,
+   453
+  ],
+  "anchor": [
+   306,
+   448
+  ]
+ },
+ "boss/ch1/windup": {
+  "size": [
+   450,
+   585
+  ],
+  "anchor": [
+   232,
+   580
+  ]
+ },
+ "boss/ch2/attack": {
+  "size": [
+   481,
+   580
+  ],
+  "anchor": [
+   212,
+   576
+  ]
+ },
+ "boss/ch2/awakened": {
+  "size": [
+   476,
+   617
+  ],
+  "anchor": [
+   230,
+   611
+  ]
+ },
+ "boss/ch2/awakened_act": {
+  "size": [
+   631,
+   559
+  ],
+  "anchor": [
+   303,
+   554
+  ]
+ },
+ "boss/ch2/defeat": {
+  "size": [
+   595,
+   414
+  ],
+  "anchor": [
+   284,
+   406
+  ]
+ },
+ "boss/ch2/idle": {
+  "size": [
+   350,
+   611
+  ],
+  "anchor": [
+   171,
+   607
+  ]
+ },
+ "boss/ch2/impact": {
+  "size": [
+   590,
+   628
+  ],
+  "anchor": [
+   281,
+   623
+  ]
+ },
+ "boss/ch2/move": {
+  "size": [
+   382,
+   610
+  ],
+  "anchor": [
+   185,
+   605
+  ]
+ },
+ "boss/ch2/special": {
+  "size": [
+   550,
+   555
+  ],
+  "anchor": [
+   221,
+   549
+  ]
+ },
+ "boss/ch2/windup": {
+  "size": [
+   594,
+   601
+  ],
+  "anchor": [
+   295,
+   595
+  ]
+ },
+ "boss/ch3/attack": {
+  "size": [
+   380,
+   601
+  ],
+  "anchor": [
+   186,
+   595
+  ]
+ },
+ "boss/ch3/awakened": {
+  "size": [
+   485,
+   541
+  ],
+  "anchor": [
+   230,
+   535
+  ]
+ },
+ "boss/ch3/awakened_act": {
+  "size": [
+   616,
+   493
+  ],
+  "anchor": [
+   303,
+   487
+  ]
+ },
+ "boss/ch3/defeat": {
+  "size": [
+   563,
+   298
+  ],
+  "anchor": [
+   261,
+   293
+  ]
+ },
+ "boss/ch3/idle": {
+  "size": [
+   358,
+   500
+  ],
+  "anchor": [
+   185,
+   496
+  ]
+ },
+ "boss/ch3/impact": {
+  "size": [
+   551,
+   587
+  ],
+  "anchor": [
+   240,
+   577
+  ]
+ },
+ "boss/ch3/move": {
+  "size": [
+   550,
+   562
+  ],
+  "anchor": [
+   338,
+   556
+  ]
+ },
+ "boss/ch3/special": {
+  "size": [
+   549,
+   508
+  ],
+  "anchor": [
+   265,
+   504
+  ]
+ },
+ "boss/ch3/windup": {
+  "size": [
+   434,
+   616
+  ],
+  "anchor": [
+   219,
+   610
+  ]
+ },
+ "boss/ch4/attack": {
+  "size": [
+   437,
+   539
+  ],
+  "anchor": [
+   170,
+   535
+  ]
+ },
+ "boss/ch4/awakened": {
+  "size": [
+   466,
+   628
+  ],
+  "anchor": [
+   223,
+   624
+  ]
+ },
+ "boss/ch4/awakened_act": {
+  "size": [
+   488,
+   612
+  ],
+  "anchor": [
+   241,
+   597
+  ]
+ },
+ "boss/ch4/defeat": {
+  "size": [
+   622,
+   440
+  ],
+  "anchor": [
+   292,
+   435
+  ]
+ },
+ "boss/ch4/idle": {
+  "size": [
+   362,
+   571
+  ],
+  "anchor": [
+   169,
+   565
+  ]
+ },
+ "boss/ch4/impact": {
+  "size": [
+   763,
+   501
+  ],
+  "anchor": [
+   296,
+   495
+  ]
+ },
+ "boss/ch4/move": {
+  "size": [
+   427,
+   571
+  ],
+  "anchor": [
+   244,
+   548
+  ]
+ },
+ "boss/ch4/special": {
+  "size": [
+   546,
+   556
+  ],
+  "anchor": [
+   254,
+   548
+  ]
+ },
+ "boss/ch4/windup": {
+  "size": [
+   534,
+   505
+  ],
+  "anchor": [
+   253,
+   499
+  ]
+ },
+ "boss/ch5/attack": {
+  "size": [
+   461,
+   526
+  ],
+  "anchor": [
+   238,
+   519
+  ]
+ },
+ "boss/ch5/awakened": {
+  "size": [
+   510,
+   598
+  ],
+  "anchor": [
+   247,
+   593
+  ]
+ },
+ "boss/ch5/awakened_act": {
+  "size": [
+   598,
+   593
+  ],
+  "anchor": [
+   305,
+   586
+  ]
+ },
+ "boss/ch5/defeat": {
+  "size": [
+   603,
+   384
+  ],
+  "anchor": [
+   327,
+   379
+  ]
+ },
+ "boss/ch5/idle": {
+  "size": [
+   379,
+   487
+  ],
+  "anchor": [
+   193,
+   483
+  ]
+ },
+ "boss/ch5/impact": {
+  "size": [
+   572,
+   533
+  ],
+  "anchor": [
+   316,
+   523
+  ]
+ },
+ "boss/ch5/move": {
+  "size": [
+   439,
+   477
+  ],
+  "anchor": [
+   254,
+   472
+  ]
+ },
+ "boss/ch5/special": {
+  "size": [
+   513,
+   558
+  ],
+  "anchor": [
+   303,
+   552
+  ]
+ },
+ "boss/ch5/windup": {
+  "size": [
+   453,
+   550
+  ],
+  "anchor": [
+   253,
+   544
+  ]
+ },
+ "cards/ash": {
+  "size": [
+   417,
+   620
+  ],
+  "anchor": [
+   209,
+   608
+  ]
+ },
+ "cards/eclipse": {
+  "size": [
+   670,
+   1100
+  ],
+  "anchor": [
+   335,
+   1083
+  ]
+ },
+ "cards/flooded": {
+  "size": [
+   423,
+   620
+  ],
+  "anchor": [
+   208,
+   608
+  ]
+ },
+ "cards/frost": {
+  "size": [
+   426,
+   620
+  ],
+  "anchor": [
+   211,
+   608
+  ]
+ },
+ "cards/raven": {
+  "size": [
+   434,
+   620
+  ],
+  "anchor": [
+   214,
+   609
+  ]
+ },
+ "cards/rose": {
+  "size": [
+   436,
+   620
+  ],
+  "anchor": [
+   216,
+   608
+  ]
+ },
+ "cards/silver": {
+  "size": [
+   422,
+   620
+  ],
+  "anchor": [
+   209,
+   607
+  ]
+ },
+ "crow/ash": {
+  "size": [
+   133,
+   161
+  ],
+  "anchor": [
+   82,
+   157
+  ]
+ },
+ "crow/flooded": {
+  "size": [
+   144,
+   163
+  ],
+  "anchor": [
+   84,
+   159
+  ]
+ },
+ "crow/frost": {
+  "size": [
+   138,
+   162
+  ],
+  "anchor": [
+   86,
+   159
+  ]
+ },
+ "crow/raven": {
+  "size": [
+   208,
+   175
+  ],
+  "anchor": [
+   88,
+   172
+  ]
+ },
+ "crow/rose": {
+  "size": [
+   132,
+   166
+  ],
+  "anchor": [
+   78,
+   162
+  ]
+ },
+ "crow/silver": {
+  "size": [
+   124,
+   163
+  ],
+  "anchor": [
+   75,
+   160
+  ]
+ },
+ "decals/ash": {
+  "size": [
+   281,
+   283
+  ],
+  "anchor": [
+   139,
+   276
+  ]
+ },
+ "decals/blood_pool": {
+  "size": [
+   293,
+   311
+  ],
+  "anchor": [
+   143,
+   304
+  ]
+ },
+ "decals/blood_streak": {
+  "size": [
+   277,
+   301
+  ],
+  "anchor": [
+   121,
+   295
+  ]
+ },
+ "decals/bones": {
+  "size": [
+   260,
+   246
+  ],
+  "anchor": [
+   127,
+   241
+  ]
+ },
+ "decals/cracks": {
+  "size": [
+   265,
+   286
+  ],
+  "anchor": [
+   130,
+   279
+  ]
+ },
+ "decals/feathers": {
+  "size": [
+   239,
+   245
+  ],
+  "anchor": [
+   128,
+   241
+  ]
+ },
+ "decals/glass": {
+  "size": [
+   277,
+   262
+  ],
+  "anchor": [
+   116,
+   256
+  ]
+ },
+ "decals/leaves": {
+  "size": [
+   286,
+   260
+  ],
+  "anchor": [
+   146,
+   254
+  ]
+ },
+ "decals/moss": {
+  "size": [
+   291,
+   282
+  ],
+  "anchor": [
+   143,
+   276
+  ]
+ },
+ "decals/puddle": {
+  "size": [
+   263,
+   280
+  ],
+  "anchor": [
+   129,
+   271
+  ]
+ },
+ "decals/scorch": {
+  "size": [
+   290,
+   263
+  ],
+  "anchor": [
+   128,
+   253
+  ]
+ },
+ "decals/summon_circle": {
+  "size": [
+   283,
+   277
+  ],
+  "anchor": [
+   140,
+   262
+  ]
+ },
+ "effects/bell_wave": {
+  "size": [
+   383,
+   386
+  ],
+  "anchor": [
+   176,
+   328
+  ]
+ },
+ "effects/blood_hit": {
+  "size": [
+   264,
+   272
+  ],
+  "anchor": [
+   147,
+   185
+  ]
+ },
+ "effects/bone_burst": {
+  "size": [
+   386,
+   382
+  ],
+  "anchor": [
+   165,
+   372
+  ]
+ },
+ "effects/bone_shards": {
+  "size": [
+   232,
+   262
+  ],
+  "anchor": [
+   109,
+   255
+  ]
+ },
+ "effects/feather_swirl": {
+  "size": [
+   230,
+   259
+  ],
+  "anchor": [
+   110,
+   255
+  ]
+ },
+ "effects/gem_burst": {
+  "size": [
+   124,
+   141
+  ],
+  "anchor": [
+   67,
+   136
+  ]
+ },
+ "effects/heal": {
+  "size": [
+   210,
+   280
+  ],
+  "anchor": [
+   103,
+   256
+  ]
+ },
+ "effects/holy_light": {
+  "size": [
+   259,
+   295
+  ],
+  "anchor": [
+   119,
+   255
+  ]
+ },
+ "effects/levelup_ring": {
+  "size": [
+   239,
+   266
+  ],
+  "anchor": [
+   116,
+   256
+  ]
+ },
+ "effects/lightning": {
+  "size": [
+   269,
+   342
+  ],
+  "anchor": [
+   105,
+   302
+  ]
+ },
+ "effects/poison_cloud": {
+  "size": [
+   278,
+   350
+  ],
+  "anchor": [
+   138,
+   268
+  ]
+ },
+ "effects/shock_ring": {
+  "size": [
+   262,
+   203
+  ],
+  "anchor": [
+   133,
+   198
+  ]
+ },
+ "effects/silver_bolt": {
+  "size": [
+   427,
+   374
+  ],
+  "anchor": [
+   170,
+   328
+  ]
+ },
+ "effects/skull_ring": {
+  "size": [
+   414,
+   363
+  ],
+  "anchor": [
+   150,
+   342
+  ]
+ },
+ "effects/slash": {
+  "size": [
+   278,
+   266
+  ],
+  "anchor": [
+   77,
+   261
+  ]
+ },
+ "effects/slash_white": {
+  "size": [
+   278,
+   266
+  ],
+  "anchor": [
+   139,
+   133
+  ]
+ },
+ "effects/soul": {
+  "size": [
+   193,
+   317
+  ],
+  "anchor": [
+   79,
+   305
+  ]
+ },
+ "effects/storm_bolt": {
+  "size": [
+   361,
+   415
+  ],
+  "anchor": [
+   157,
+   379
+  ]
+ },
+ "effects/water_splash": {
+  "size": [
+   427,
+   360
+  ],
+  "anchor": [
+   218,
+   333
+  ]
+ },
+ "elites/grave_serpent": {
+  "size": [
+   322,
+   380
+  ],
+  "anchor": [
+   159,
+   376
+  ]
+ },
+ "elites/grave_serpent_attack": {
+  "size": [
+   344,
+   374
+  ],
+  "anchor": [
+   169,
+   368
+  ]
+ },
+ "elites/plague_cultist": {
+  "size": [
+   320,
+   371
+  ],
+  "anchor": [
+   141,
+   368
+  ]
+ },
+ "elites/plague_cultist_attack": {
+  "size": [
+   385,
+   299
+  ],
+  "anchor": [
+   182,
+   296
+  ]
+ },
+ "elites/shadow_imp": {
+  "size": [
+   427,
+   361
+  ],
+  "anchor": [
+   192,
+   351
+  ]
+ },
+ "elites/shadow_imp_attack": {
+  "size": [
+   422,
+   339
+  ],
+  "anchor": [
+   186,
+   332
+  ]
+ },
+ "elites/skeleton_knight": {
+  "size": [
+   362,
+   371
+  ],
+  "anchor": [
+   212,
+   367
+  ]
+ },
+ "elites/skeleton_knight_attack": {
+  "size": [
+   325,
+   388
+  ],
+  "anchor": [
+   173,
+   384
+  ]
+ },
+ "elites/spear_wraith": {
+  "size": [
+   427,
+   371
+  ],
+  "anchor": [
+   173,
+   368
+  ]
+ },
+ "elites/spear_wraith_attack": {
+  "size": [
+   436,
+   310
+  ],
+  "anchor": [
+   172,
+   302
+  ]
+ },
+ "elites/stone_gargoyle": {
+  "size": [
+   396,
+   365
+  ],
+  "anchor": [
+   173,
+   358
+  ]
+ },
+ "elites/stone_gargoyle_attack": {
+  "size": [
+   398,
+   356
+  ],
+  "anchor": [
+   179,
+   351
+  ]
+ },
+ "enemies/ch1/grave_serpent": {
+  "size": [
+   209,
+   239
+  ],
+  "anchor": [
+   105,
+   236
+  ]
+ },
+ "enemies/ch1/grave_serpent_attack": {
+  "size": [
+   249,
+   202
+  ],
+  "anchor": [
+   129,
+   199
+  ]
+ },
+ "enemies/ch1/grave_serpent_move": {
+  "size": [
+   212,
+   244
+  ],
+  "anchor": [
+   106,
+   240
+  ]
+ },
+ "enemies/ch1/plague_cultist": {
+  "size": [
+   206,
+   212
+  ],
+  "anchor": [
+   91,
+   209
+  ]
+ },
+ "enemies/ch1/plague_cultist_attack": {
+  "size": [
+   252,
+   230
+  ],
+  "anchor": [
+   107,
+   227
+  ]
+ },
+ "enemies/ch1/plague_cultist_move": {
+  "size": [
+   217,
+   222
+  ],
+  "anchor": [
+   98,
+   219
+  ]
+ },
+ "enemies/ch1/shadow_imp": {
+  "size": [
+   278,
+   233
+  ],
+  "anchor": [
+   124,
+   226
+  ]
+ },
+ "enemies/ch1/shadow_imp_attack": {
+  "size": [
+   299,
+   219
+  ],
+  "anchor": [
+   138,
+   216
+  ]
+ },
+ "enemies/ch1/shadow_imp_move": {
+  "size": [
+   269,
+   228
+  ],
+  "anchor": [
+   115,
+   221
+  ]
+ },
+ "enemies/ch1/skeleton_knight": {
+  "size": [
+   222,
+   216
+  ],
+  "anchor": [
+   124,
+   213
+  ]
+ },
+ "enemies/ch1/skeleton_knight_attack": {
+  "size": [
+   299,
+   192
+  ],
+  "anchor": [
+   109,
+   187
+  ]
+ },
+ "enemies/ch1/skeleton_knight_move": {
+  "size": [
+   217,
+   211
+  ],
+  "anchor": [
+   118,
+   207
+  ]
+ },
+ "enemies/ch1/spear_wraith": {
+  "size": [
+   257,
+   228
+  ],
+  "anchor": [
+   99,
+   224
+  ]
+ },
+ "enemies/ch1/spear_wraith_attack": {
+  "size": [
+   342,
+   182
+  ],
+  "anchor": [
+   113,
+   176
+  ]
+ },
+ "enemies/ch1/spear_wraith_move": {
+  "size": [
+   253,
+   225
+  ],
+  "anchor": [
+   96,
+   220
+  ]
+ },
+ "enemies/ch1/stone_gargoyle": {
+  "size": [
+   240,
+   228
+  ],
+  "anchor": [
+   102,
+   223
+  ]
+ },
+ "enemies/ch1/stone_gargoyle_attack": {
+  "size": [
+   256,
+   227
+  ],
+  "anchor": [
+   114,
+   224
+  ]
+ },
+ "enemies/ch1/stone_gargoyle_move": {
+  "size": [
+   247,
+   236
+  ],
+  "anchor": [
+   104,
+   230
+  ]
+ },
+ "enemies/ch2/ash_wolf": {
+  "size": [
+   243,
+   202
+  ],
+  "anchor": [
+   132,
+   199
+  ]
+ },
+ "enemies/ch2/ash_wraith": {
+  "size": [
+   245,
+   268
+  ],
+  "anchor": [
+   132,
+   265
+  ]
+ },
+ "enemies/ch2/burnt_treant": {
+  "size": [
+   312,
+   291
+  ],
+  "anchor": [
+   138,
+   286
+  ]
+ },
+ "enemies/ch2/charcoal_golem": {
+  "size": [
+   256,
+   232
+  ],
+  "anchor": [
+   115,
+   229
+  ]
+ },
+ "enemies/ch2/ember_imp": {
+  "size": [
+   196,
+   189
+  ],
+  "anchor": [
+   88,
+   186
+  ]
+ },
+ "enemies/ch2/scorched_crow": {
+  "size": [
+   243,
+   194
+  ],
+  "anchor": [
+   115,
+   188
+  ]
+ },
+ "enemies/ch3/blue_eel": {
+  "size": [
+   244,
+   241
+  ],
+  "anchor": [
+   125,
+   237
+  ]
+ },
+ "enemies/ch3/candle_ghost": {
+  "size": [
+   212,
+   256
+  ],
+  "anchor": [
+   123,
+   251
+  ]
+ },
+ "enemies/ch3/drowned_sailor": {
+  "size": [
+   257,
+   259
+  ],
+  "anchor": [
+   161,
+   255
+  ]
+ },
+ "enemies/ch3/tomb_crab": {
+  "size": [
+   271,
+   238
+  ],
+  "anchor": [
+   135,
+   235
+  ]
+ },
+ "enemies/ch3/violet_angler": {
+  "size": [
+   290,
+   244
+  ],
+  "anchor": [
+   139,
+   237
+  ]
+ },
+ "enemies/ch3/water_slime": {
+  "size": [
+   360,
+   224
+  ],
+  "anchor": [
+   174,
+   220
+  ]
+ },
+ "enemies/ch4/golden_moth": {
+  "size": [
+   298,
+   236
+  ],
+  "anchor": [
+   136,
+   233
+  ]
+ },
+ "enemies/ch4/hedge_golem": {
+  "size": [
+   244,
+   259
+  ],
+  "anchor": [
+   113,
+   256
+  ]
+ },
+ "enemies/ch4/rose_knight": {
+  "size": [
+   249,
+   293
+  ],
+  "anchor": [
+   148,
+   286
+  ]
+ },
+ "enemies/ch4/thorn_wolf": {
+  "size": [
+   272,
+   220
+  ],
+  "anchor": [
+   149,
+   215
+  ]
+ },
+ "enemies/ch4/vine_serpent": {
+  "size": [
+   287,
+   236
+  ],
+  "anchor": [
+   165,
+   233
+  ]
+ },
+ "enemies/ch4/weeping_angel": {
+  "size": [
+   197,
+   242
+  ],
+  "anchor": [
+   94,
+   239
+  ]
+ },
+ "enemies/ch5/bell_golem": {
+  "size": [
+   226,
+   260
+  ],
+  "anchor": [
+   108,
+   256
+  ]
+ },
+ "enemies/ch5/dawn_wraith": {
+  "size": [
+   250,
+   236
+  ],
+  "anchor": [
+   118,
+   231
+  ]
+ },
+ "enemies/ch5/frost_gargoyle": {
+  "size": [
+   268,
+   261
+  ],
+  "anchor": [
+   125,
+   257
+  ]
+ },
+ "enemies/ch5/frost_knight": {
+  "size": [
+   227,
+   257
+  ],
+  "anchor": [
+   110,
+   252
+  ]
+ },
+ "enemies/ch5/frozen_crow": {
+  "size": [
+   280,
+   250
+  ],
+  "anchor": [
+   134,
+   244
+  ]
+ },
+ "enemies/ch5/snow_wolf": {
+  "size": [
+   286,
+   228
+  ],
+  "anchor": [
+   155,
+   223
+  ]
+ },
+ "hero/default/attack": {
+  "size": [
+   351,
+   308
+  ],
+  "anchor": [
+   166,
+   305
+  ]
+ },
+ "hero/default/back": {
+  "size": [
+   211,
+   304
+  ],
+  "anchor": [
+   126,
+   301
+  ]
+ },
+ "hero/default/dead": {
+  "size": [
+   355,
+   139
+  ],
+  "anchor": [
+   162,
+   135
+  ]
+ },
+ "hero/default/hit": {
+  "size": [
+   287,
+   290
+  ],
+  "anchor": [
+   139,
+   287
+  ]
+ },
+ "hero/default/hurt": {
+  "size": [
+   252,
+   243
+  ],
+  "anchor": [
+   133,
+   240
+  ]
+ },
+ "hero/default/idle": {
+  "size": [
+   231,
+   303
+  ],
+  "anchor": [
+   121,
+   300
+  ]
+ },
+ "hero/default/idle_crow": {
+  "size": [
+   240,
+   307
+  ],
+  "anchor": [
+   125,
+   304
+  ]
+ },
+ "hero/default/side": {
+  "size": [
+   261,
+   295
+  ],
+  "anchor": [
+   151,
+   292
+  ]
+ },
+ "hero/default/swing": {
+  "size": [
+   343,
+   296
+  ],
+  "anchor": [
+   160,
+   292
+  ]
+ },
+ "hero/default/walk1": {
+  "size": [
+   229,
+   304
+  ],
+  "anchor": [
+   119,
+   300
+  ]
+ },
+ "hero/default/walk2": {
+  "size": [
+   232,
+   302
+  ],
+  "anchor": [
+   121,
+   299
+  ]
+ },
+ "hero/default/walk3": {
+  "size": [
+   254,
+   302
+  ],
+  "anchor": [
+   122,
+   299
+  ]
+ },
+ "hero/default/walk4": {
+  "size": [
+   266,
+   303
+  ],
+  "anchor": [
+   127,
+   299
+  ]
+ },
+ "hero/default/windup": {
+  "size": [
+   243,
+   290
+  ],
+  "anchor": [
+   136,
+   287
+  ]
+ },
+ "hero/eclipse/attack": {
+  "size": [
+   369,
+   315
+  ],
+  "anchor": [
+   188,
+   311
+  ]
+ },
+ "hero/eclipse/back": {
+  "size": [
+   272,
+   317
+  ],
+  "anchor": [
+   143,
+   314
+  ]
+ },
+ "hero/eclipse/crow": {
+  "size": [
+   228,
+   260
+  ],
+  "anchor": [
+   112,
+   257
+  ]
+ },
+ "hero/eclipse/crow_dive": {
+  "size": [
+   270,
+   240
+  ],
+  "anchor": [
+   112,
+   237
+  ]
+ },
+ "hero/eclipse/crow_fly": {
+  "size": [
+   255,
+   251
+  ],
+  "anchor": [
+   108,
+   248
+  ]
+ },
+ "hero/eclipse/dead": {
+  "size": [
+   355,
+   249
+  ],
+  "anchor": [
+   173,
+   246
+  ]
+ },
+ "hero/eclipse/hit": {
+  "size": [
+   289,
+   285
+  ],
+  "anchor": [
+   136,
+   282
+  ]
+ },
+ "hero/eclipse/hurt": {
+  "size": [
+   294,
+   288
+  ],
+  "anchor": [
+   140,
+   285
+  ]
+ },
+ "hero/eclipse/idle": {
+  "size": [
+   283,
+   314
+  ],
+  "anchor": [
+   153,
+   310
+  ]
+ },
+ "hero/eclipse/idle_crow": {
+  "size": [
+   266,
+   315
+  ],
+  "anchor": [
+   134,
+   312
+  ]
+ },
+ "hero/eclipse/lantern": {
+  "size": [
+   210,
+   238
+  ],
+  "anchor": [
+   105,
+   234
+  ]
+ },
+ "hero/eclipse/mace": {
+  "size": [
+   229,
+   214
+  ],
+  "anchor": [
+   107,
+   211
+  ]
+ },
+ "hero/eclipse/scythe": {
+  "size": [
+   240,
+   229
+  ],
+  "anchor": [
+   78,
+   226
+  ]
+ },
+ "hero/eclipse/side": {
+  "size": [
+   292,
+   307
+  ],
+  "anchor": [
+   161,
+   304
+  ]
+ },
+ "hero/eclipse/swing": {
+  "size": [
+   391,
+   324
+  ],
+  "anchor": [
+   196,
+   320
+  ]
+ },
+ "hero/eclipse/ultimate": {
+  "size": [
+   379,
+   343
+  ],
+  "anchor": [
+   181,
+   340
+  ]
+ },
+ "hero/eclipse/walk": {
+  "size": [
+   303,
+   309
+  ],
+  "anchor": [
+   169,
+   305
+  ]
+ },
+ "hero/eclipse/windup": {
+  "size": [
+   285,
+   292
+  ],
+  "anchor": [
+   158,
+   288
+  ]
+ },
+ "hero/skins/ash_attack": {
+  "size": [
+   373,
+   299
+  ],
+  "anchor": [
+   171,
+   295
+  ]
+ },
+ "hero/skins/ash_idle": {
+  "size": [
+   228,
+   304
+  ],
+  "anchor": [
+   118,
+   301
+  ]
+ },
+ "hero/skins/flooded_attack": {
+  "size": [
+   366,
+   356
+  ],
+  "anchor": [
+   193,
+   353
+  ]
+ },
+ "hero/skins/flooded_idle": {
+  "size": [
+   241,
+   307
+  ],
+  "anchor": [
+   130,
+   303
+  ]
+ },
+ "hero/skins/frost_attack": {
+  "size": [
+   358,
+   285
+  ],
+  "anchor": [
+   202,
+   281
+  ]
+ },
+ "hero/skins/frost_idle": {
+  "size": [
+   294,
+   308
+  ],
+  "anchor": [
+   154,
+   304
+  ]
+ },
+ "hero/skins/raven_attack": {
+  "size": [
+   378,
+   344
+  ],
+  "anchor": [
+   194,
+   340
+  ]
+ },
+ "hero/skins/raven_idle": {
+  "size": [
+   322,
+   319
+  ],
+  "anchor": [
+   155,
+   315
+  ]
+ },
+ "hero/skins/rose_attack": {
+  "size": [
+   369,
+   350
+  ],
+  "anchor": [
+   170,
+   347
+  ]
+ },
+ "hero/skins/rose_idle": {
+  "size": [
+   318,
+   306
+  ],
+  "anchor": [
+   160,
+   302
+  ]
+ },
+ "hero/skins/silver_attack": {
+  "size": [
+   360,
+   369
+  ],
+  "anchor": [
+   189,
+   366
+  ]
+ },
+ "hero/skins/silver_idle": {
+  "size": [
+   238,
+   307
+  ],
+  "anchor": [
+   121,
+   304
+  ]
+ },
+ "hero/weapons/bell": {
+  "size": [
+   397,
+   304
+  ],
+  "anchor": [
+   163,
+   300
+  ]
+ },
+ "hero/weapons/crossbow": {
+  "size": [
+   318,
+   305
+  ],
+  "anchor": [
+   147,
+   301
+  ]
+ },
+ "hero/weapons/holywater": {
+  "size": [
+   334,
+   366
+  ],
+  "anchor": [
+   157,
+   362
+  ]
+ },
+ "hero/weapons/rune": {
+  "size": [
+   289,
+   362
+  ],
+  "anchor": [
+   153,
+   359
+  ]
+ },
+ "hero/weapons/shield": {
+  "size": [
+   294,
+   312
+  ],
+  "anchor": [
+   152,
+   308
+  ]
+ },
+ "hero/weapons/spear": {
+  "size": [
+   417,
+   287
+  ],
+  "anchor": [
+   156,
+   282
+  ]
+ },
+ "icons/affix/armored": {
+  "size": [
+   121,
+   128
+  ],
+  "anchor": [
+   60,
+   126
+  ]
+ },
+ "icons/affix/explosive": {
+  "size": [
+   121,
+   128
+  ],
+  "anchor": [
+   60,
+   125
+  ]
+ },
+ "icons/affix/frost": {
+  "size": [
+   121,
+   128
+  ],
+  "anchor": [
+   60,
+   125
+  ]
+ },
+ "icons/affix/giant": {
+  "size": [
+   126,
+   128
+  ],
+  "anchor": [
+   62,
+   126
+  ]
+ },
+ "icons/affix/lightning": {
+  "size": [
+   121,
+   128
+  ],
+  "anchor": [
+   60,
+   125
+  ]
+ },
+ "icons/affix/poison": {
+  "size": [
+   121,
+   128
+  ],
+  "anchor": [
+   60,
+   125
+  ]
+ },
+ "icons/affix/reflect": {
+  "size": [
+   125,
+   128
+  ],
+  "anchor": [
+   62,
+   125
+  ]
+ },
+ "icons/affix/regen": {
+  "size": [
+   126,
+   128
+  ],
+  "anchor": [
+   62,
+   126
+  ]
+ },
+ "icons/affix/split": {
+  "size": [
+   121,
+   128
+  ],
+  "anchor": [
+   60,
+   126
+  ]
+ },
+ "icons/affix/summoner": {
+  "size": [
+   124,
+   128
+  ],
+  "anchor": [
+   62,
+   126
+  ]
+ },
+ "icons/affix/swift": {
+  "size": [
+   120,
+   128
+  ],
+  "anchor": [
+   59,
+   126
+  ]
+ },
+ "icons/affix/vampiric": {
+  "size": [
+   121,
+   128
+  ],
+  "anchor": [
+   60,
+   126
+  ]
+ },
+ "icons/armor": {
+  "size": [
+   156,
+   160
+  ],
+  "anchor": [
+   77,
+   157
+  ]
+ },
+ "icons/bell_1": {
+  "size": [
+   136,
+   160
+  ],
+  "anchor": [
+   67,
+   157
+  ]
+ },
+ "icons/bell_2": {
+  "size": [
+   111,
+   160
+  ],
+  "anchor": [
+   55,
+   151
+  ]
+ },
+ "icons/bell_3": {
+  "size": [
+   110,
+   160
+  ],
+  "anchor": [
+   54,
+   154
+  ]
+ },
+ "icons/blood_1": {
+  "size": [
+   156,
+   160
+  ],
+  "anchor": [
+   77,
+   156
+  ]
+ },
+ "icons/blood_2": {
+  "size": [
+   129,
+   160
+  ],
+  "anchor": [
+   64,
+   152
+  ]
+ },
+ "icons/blood_3": {
+  "size": [
+   118,
+   160
+  ],
+  "anchor": [
+   58,
+   153
+  ]
+ },
+ "icons/boots": {
+  "size": [
+   160,
+   160
+  ],
+  "anchor": [
+   86,
+   157
+  ]
+ },
+ "icons/clover": {
+  "size": [
+   156,
+   160
+  ],
+  "anchor": [
+   77,
+   157
+  ]
+ },
+ "icons/crossbow_1": {
+  "size": [
+   135,
+   160
+  ],
+  "anchor": [
+   67,
+   157
+  ]
+ },
+ "icons/crossbow_2": {
+  "size": [
+   111,
+   160
+  ],
+  "anchor": [
+   55,
+   152
+  ]
+ },
+ "icons/crossbow_3": {
+  "size": [
+   112,
+   160
+  ],
+  "anchor": [
+   61,
+   154
+  ]
+ },
+ "icons/crow_1": {
+  "size": [
+   159,
+   160
+  ],
+  "anchor": [
+   79,
+   156
+  ]
+ },
+ "icons/crow_2": {
+  "size": [
+   132,
+   160
+  ],
+  "anchor": [
+   65,
+   152
+  ]
+ },
+ "icons/crow_3": {
+  "size": [
+   119,
+   160
+  ],
+  "anchor": [
+   59,
+   154
+  ]
+ },
+ "icons/fangs": {
+  "size": [
+   162,
+   160
+  ],
+  "anchor": [
+   80,
+   157
+  ]
+ },
+ "icons/heart": {
+  "size": [
+   156,
+   160
+  ],
+  "anchor": [
+   78,
+   157
+  ]
+ },
+ "icons/holywater_1": {
+  "size": [
+   132,
+   160
+  ],
+  "anchor": [
+   65,
+   157
+  ]
+ },
+ "icons/holywater_2": {
+  "size": [
+   112,
+   160
+  ],
+  "anchor": [
+   55,
+   152
+  ]
+ },
+ "icons/holywater_3": {
+  "size": [
+   96,
+   160
+  ],
+  "anchor": [
+   47,
+   154
+  ]
+ },
+ "icons/hourglass": {
+  "size": [
+   155,
+   160
+  ],
+  "anchor": [
+   77,
+   157
+  ]
+ },
+ "icons/lantern_1": {
+  "size": [
+   158,
+   160
+  ],
+  "anchor": [
+   78,
+   157
+  ]
+ },
+ "icons/lantern_2": {
+  "size": [
+   124,
+   160
+  ],
+  "anchor": [
+   61,
+   151
+  ]
+ },
+ "icons/lantern_3": {
+  "size": [
+   118,
+   160
+  ],
+  "anchor": [
+   58,
+   154
+  ]
+ },
+ "icons/mace_1": {
+  "size": [
+   159,
+   160
+  ],
+  "anchor": [
+   79,
+   156
+  ]
+ },
+ "icons/mace_2": {
+  "size": [
+   128,
+   160
+  ],
+  "anchor": [
+   63,
+   152
+  ]
+ },
+ "icons/mace_3": {
+  "size": [
+   121,
+   160
+  ],
+  "anchor": [
+   60,
+   154
+  ]
+ },
+ "icons/magnet": {
+  "size": [
+   155,
+   160
+  ],
+  "anchor": [
+   77,
+   157
+  ]
+ },
+ "icons/monocle": {
+  "size": [
+   162,
+   160
+  ],
+  "anchor": [
+   81,
+   157
+  ]
+ },
+ "icons/purse": {
+  "size": [
+   156,
+   160
+  ],
+  "anchor": [
+   78,
+   157
+  ]
+ },
+ "icons/rune_1": {
+  "size": [
+   133,
+   160
+  ],
+  "anchor": [
+   66,
+   156
+  ]
+ },
+ "icons/rune_2": {
+  "size": [
+   110,
+   160
+  ],
+  "anchor": [
+   54,
+   152
+  ]
+ },
+ "icons/rune_3": {
+  "size": [
+   96,
+   160
+  ],
+  "anchor": [
+   47,
+   152
+  ]
+ },
+ "icons/scroll": {
+  "size": [
+   162,
+   160
+  ],
+  "anchor": [
+   81,
+   157
+  ]
+ },
+ "icons/scythe_1": {
+  "size": [
+   160,
+   160
+  ],
+  "anchor": [
+   80,
+   156
+  ]
+ },
+ "icons/scythe_2": {
+  "size": [
+   125,
+   160
+  ],
+  "anchor": [
+   62,
+   148
+  ]
+ },
+ "icons/scythe_3": {
+  "size": [
+   125,
+   160
+  ],
+  "anchor": [
+   61,
+   154
+  ]
+ },
+ "icons/shield_1": {
+  "size": [
+   132,
+   160
+  ],
+  "anchor": [
+   65,
+   155
+  ]
+ },
+ "icons/shield_2": {
+  "size": [
+   110,
+   160
+  ],
+  "anchor": [
+   54,
+   152
+  ]
+ },
+ "icons/shield_3": {
+  "size": [
+   107,
+   160
+  ],
+  "anchor": [
+   51,
+   154
+  ]
+ },
+ "icons/spear_1": {
+  "size": [
+   133,
+   160
+  ],
+  "anchor": [
+   66,
+   157
+  ]
+ },
+ "icons/spear_2": {
+  "size": [
+   108,
+   160
+  ],
+  "anchor": [
+   53,
+   153
+  ]
+ },
+ "icons/spear_3": {
+  "size": [
+   97,
+   160
+  ],
+  "anchor": [
+   48,
+   153
+  ]
+ },
+ "icons/thorns": {
+  "size": [
+   160,
+   160
+  ],
+  "anchor": [
+   79,
+   157
+  ]
+ },
+ "icons/whetstone": {
+  "size": [
+   156,
+   160
+  ],
+  "anchor": [
+   77,
+   157
+  ]
+ },
+ "icons/whip_1": {
+  "size": [
+   160,
+   160
+  ],
+  "anchor": [
+   80,
+   156
+  ]
+ },
+ "icons/whip_2": {
+  "size": [
+   128,
+   160
+  ],
+  "anchor": [
+   63,
+   152
+  ]
+ },
+ "icons/whip_3": {
+  "size": [
+   121,
+   160
+  ],
+  "anchor": [
+   60,
+   154
+  ]
+ },
+ "miniboss/archbishop": {
+  "size": [
+   327,
+   529
+  ],
+  "anchor": [
+   168,
+   526
+  ]
+ },
+ "miniboss/bell_golem": {
+  "size": [
+   380,
+   509
+  ],
+  "anchor": [
+   201,
+   505
+  ]
+ },
+ "miniboss/bell_golem_ring": {
+  "size": [
+   517,
+   487
+  ],
+  "anchor": [
+   236,
+   481
+  ]
+ },
+ "miniboss/bell_golem_slam": {
+  "size": [
+   525,
+   477
+  ],
+  "anchor": [
+   257,
+   471
+  ]
+ },
+ "miniboss/crow_queen": {
+  "size": [
+   432,
+   535
+  ],
+  "anchor": [
+   234,
+   527
+  ]
+ },
+ "miniboss/grave_keeper": {
+  "size": [
+   331,
+   520
+  ],
+  "anchor": [
+   161,
+   516
+  ]
+ },
+ "miniboss/grave_keeper_hands": {
+  "size": [
+   518,
+   487
+  ],
+  "anchor": [
+   267,
+   480
+  ]
+ },
+ "miniboss/grave_keeper_swing": {
+  "size": [
+   478,
+   462
+  ],
+  "anchor": [
+   238,
+   458
+  ]
+ },
+ "miniboss/jailer": {
+  "size": [
+   400,
+   453
+  ],
+  "anchor": [
+   207,
+   450
+  ]
+ },
+ "miniboss/seraph": {
+  "size": [
+   387,
+   554
+  ],
+  "anchor": [
+   181,
+   548
+  ]
+ },
+ "miniboss/seraph_dive": {
+  "size": [
+   416,
+   478
+  ],
+  "anchor": [
+   190,
+   461
+  ]
+ },
+ "miniboss/seraph_shards": {
+  "size": [
+   502,
+   542
+  ],
+  "anchor": [
+   217,
+   533
+  ]
+ },
+ "pickups/bomb": {
+  "size": [
+   109,
+   150
+  ],
+  "anchor": [
+   54,
+   148
+  ]
+ },
+ "pickups/chest_iron": {
+  "size": [
+   158,
+   139
+  ],
+  "anchor": [
+   79,
+   136
+  ]
+ },
+ "pickups/chest_legend": {
+  "size": [
+   183,
+   159
+  ],
+  "anchor": [
+   93,
+   156
+  ]
+ },
+ "pickups/chest_wood": {
+  "size": [
+   129,
+   122
+  ],
+  "anchor": [
+   64,
+   119
+  ]
+ },
+ "pickups/chicken": {
+  "size": [
+   179,
+   109
+  ],
+  "anchor": [
+   91,
+   107
+  ]
+ },
+ "pickups/coins": {
+  "size": [
+   139,
+   98
+  ],
+  "anchor": [
+   69,
+   95
+  ]
+ },
+ "pickups/gem_large": {
+  "size": [
+   76,
+   143
+  ],
+  "anchor": [
+   38,
+   140
+  ]
+ },
+ "pickups/gem_small": {
+  "size": [
+   38,
+   63
+  ],
+  "anchor": [
+   19,
+   60
+  ]
+ },
+ "pickups/magnet": {
+  "size": [
+   109,
+   140
+  ],
+  "anchor": [
+   54,
+   137
+  ]
+ },
+ "pickups/potion": {
+  "size": [
+   90,
+   139
+  ],
+  "anchor": [
+   47,
+   137
+  ]
+ },
+ "pickups/rosary": {
+  "size": [
+   120,
+   152
+  ],
+  "anchor": [
+   53,
+   149
+  ]
+ },
+ "pickups/watch": {
+  "size": [
+   100,
+   139
+  ],
+  "anchor": [
+   50,
+   137
+  ]
+ },
+ "portrait/ash": {
+  "size": [
+   443,
+   590
+  ],
+  "anchor": [
+   232,
+   585
+  ]
+ },
+ "portrait/default": {
+  "size": [
+   452,
+   580
+  ],
+  "anchor": [
+   235,
+   575
+  ]
+ },
+ "portrait/eclipse": {
+  "size": [
+   512,
+   606
+  ],
+  "anchor": [
+   258,
+   601
+  ]
+ },
+ "portrait/flooded": {
+  "size": [
+   466,
+   596
+  ],
+  "anchor": [
+   251,
+   589
+  ]
+ },
+ "portrait/frost": {
+  "size": [
+   571,
+   597
+  ],
+  "anchor": [
+   299,
+   591
+  ]
+ },
+ "portrait/raven": {
+  "size": [
+   624,
+   618
+  ],
+  "anchor": [
+   301,
+   612
+  ]
+ },
+ "portrait/rose": {
+  "size": [
+   616,
+   593
+  ],
+  "anchor": [
+   311,
+   587
+  ]
+ },
+ "portrait/silver": {
+  "size": [
+   462,
+   595
+  ],
+  "anchor": [
+   237,
+   590
+  ]
+ },
+ "props/angel": {
+  "size": [
+   197,
+   313
+  ],
+  "anchor": [
+   99,
+   308
+  ]
+ },
+ "props/bell_shrine": {
+  "size": [
+   249,
+   305
+  ],
+  "anchor": [
+   130,
+   300
+  ]
+ },
+ "props/bones": {
+  "size": [
+   358,
+   230
+  ],
+  "anchor": [
+   171,
+   226
+  ]
+ },
+ "props/candelabra": {
+  "size": [
+   139,
+   313
+  ],
+  "anchor": [
+   70,
+   309
+  ]
+ },
+ "props/cart": {
+  "size": [
+   340,
+   275
+  ],
+  "anchor": [
+   163,
+   270
+  ]
+ },
+ "props/coffin": {
+  "size": [
+   379,
+   276
+  ],
+  "anchor": [
+   171,
+   271
+  ]
+ },
+ "props/dead_tree": {
+  "size": [
+   316,
+   370
+  ],
+  "anchor": [
+   142,
+   366
+  ]
+ },
+ "props/fence": {
+  "size": [
+   377,
+   292
+  ],
+  "anchor": [
+   220,
+   287
+  ]
+ },
+ "props/pillar": {
+  "size": [
+   244,
+   241
+  ],
+  "anchor": [
+   120,
+   237
+  ]
+ },
+ "props/roses": {
+  "size": [
+   305,
+   301
+  ],
+  "anchor": [
+   135,
+   298
+  ]
+ },
+ "props/tombstone": {
+  "size": [
+   255,
+   284
+  ],
+  "anchor": [
+   114,
+   279
+  ]
+ },
+ "props/well": {
+  "size": [
+   283,
+   294
+  ],
+  "anchor": [
+   142,
+   287
+  ]
+ },
+ "telegraph/checker": {
+  "size": [
+   421,
+   471
+  ],
+  "anchor": [
+   210,
+   464
+  ]
+ },
+ "telegraph/circle": {
+  "size": [
+   442,
+   441
+  ],
+  "anchor": [
+   220,
+   435
+  ]
+ },
+ "telegraph/cross": {
+  "size": [
+   442,
+   441
+  ],
+  "anchor": [
+   220,
+   435
+  ]
+ },
+ "telegraph/fan": {
+  "size": [
+   517,
+   425
+  ],
+  "anchor": [
+   259,
+   419
+  ]
+ },
+ "telegraph/line": {
+  "size": [
+   294,
+   546
+  ],
+  "anchor": [
+   222,
+   539
+  ]
+ },
+ "telegraph/ring": {
+  "size": [
+   446,
+   440
+  ],
+  "anchor": [
+   222,
+   434
+  ]
+ },
+ "telegraph/spiral": {
+  "size": [
+   460,
+   445
+  ],
+  "anchor": [
+   235,
+   439
+  ]
+ },
+ "telegraph/triple": {
+  "size": [
+   299,
+   483
+  ],
+  "anchor": [
+   149,
+   475
+  ]
+ },
+ "ui/badge": {
+  "size": [
+   161,
+   172
+  ],
+  "anchor": [
+   80,
+   172
+  ]
+ },
+ "ui/boss_fill": {
+  "size": [
+   98,
+   56
+  ],
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "ui/boss_frame": {
+  "size": [
+   932,
+   132
+  ],
+  "anchor": [
+   466,
+   132
+  ]
+ },
+ "ui/card": {
+  "size": [
+   266,
+   414
+  ],
+  "anchor": [
+   133,
+   414
+  ]
+ },
+ "ui/hp_fill": {
+  "size": [
+   765,
+   45
+  ],
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "ui/hp_frame": {
+  "size": [
+   916,
+   120
+  ],
+  "anchor": [
+   458,
+   120
+  ]
+ },
+ "ui/panel": {
+  "size": [
+   555,
+   160
+  ],
+  "anchor": [
+   277,
+   160
+  ]
+ },
+ "ui/pause": {
+  "size": [
+   120,
+   120
+  ],
+  "anchor": [
+   60,
+   120
+  ]
+ },
+ "ui/slot": {
+  "size": [
+   140,
+   134
+  ],
+  "anchor": [
+   70,
+   134
+  ]
+ },
+ "ui/xp_fill": {
+  "size": [
+   735,
+   38
+  ],
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "ui/xp_frame": {
+  "size": [
+   858,
+   78
+  ],
+  "anchor": [
+   429,
+   78
+  ]
+ },
+ "weapons/bell_1": {
+  "size": [
+   134,
+   211
+  ],
+  "anchor": [
+   74,
+   201
+  ]
+ },
+ "weapons/bell_evolved": {
+  "size": [
+   340,
+   334
+  ],
+  "anchor": [
+   185,
+   330
+  ]
+ },
+ "weapons/blood_1": {
+  "size": [
+   132,
+   194
+  ],
+  "anchor": [
+   70,
+   190
+  ]
+ },
+ "weapons/blood_evolved": {
+  "size": [
+   252,
+   260
+  ],
+  "anchor": [
+   130,
+   255
+  ]
+ },
+ "weapons/crossbow_1": {
+  "size": [
+   216,
+   254
+  ],
+  "anchor": [
+   116,
+   252
+  ]
+ },
+ "weapons/crossbow_evolved": {
+  "size": [
+   438,
+   285
+  ],
+  "anchor": [
+   188,
+   280
+  ]
+ },
+ "weapons/crow_evolved": {
+  "size": [
+   402,
+   314
+  ],
+  "anchor": [
+   221,
+   310
+  ]
+ },
+ "weapons/holywater_1": {
+  "size": [
+   148,
+   224
+  ],
+  "anchor": [
+   74,
+   220
+  ]
+ },
+ "weapons/holywater_evolved": {
+  "size": [
+   334,
+   300
+  ],
+  "anchor": [
+   203,
+   296
+  ]
+ },
+ "weapons/lantern_evolved": {
+  "size": [
+   277,
+   302
+  ],
+  "anchor": [
+   137,
+   298
+  ]
+ },
+ "weapons/mace_1": {
+  "size": [
+   202,
+   216
+  ],
+  "anchor": [
+   97,
+   214
+  ]
+ },
+ "weapons/mace_evolved": {
+  "size": [
+   301,
+   326
+  ],
+  "anchor": [
+   172,
+   322
+  ]
+ },
+ "weapons/rune_evolved": {
+  "size": [
+   318,
+   294
+  ],
+  "anchor": [
+   154,
+   290
+  ]
+ },
+ "weapons/scythe_1": {
+  "size": [
+   178,
+   209
+  ],
+  "anchor": [
+   68,
+   204
+  ]
+ },
+ "weapons/scythe_evolved": {
+  "size": [
+   285,
+   284
+  ],
+  "anchor": [
+   108,
+   276
+  ]
+ },
+ "weapons/shield_1": {
+  "size": [
+   212,
+   228
+  ],
+  "anchor": [
+   106,
+   223
+  ]
+ },
+ "weapons/shield_evolved": {
+  "size": [
+   286,
+   334
+  ],
+  "anchor": [
+   168,
+   326
+  ]
+ },
+ "weapons/spear_1": {
+  "size": [
+   224,
+   264
+  ],
+  "anchor": [
+   134,
+   262
+  ]
+ },
+ "weapons/spear_evolved": {
+  "size": [
+   372,
+   331
+  ],
+  "anchor": [
+   204,
+   323
+  ]
+ },
+ "weapons/whip_evolved": {
+  "size": [
+   330,
+   270
+  ],
+  "anchor": [
+   204,
+   264
+  ]
+ }
+}
