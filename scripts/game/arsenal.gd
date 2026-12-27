@@ -57,7 +57,11 @@ func _hand() -> Vector2:
 	return game.player.position - Vector2(0, 42)
 
 
+## Nearest foe, except that a lucky monster goes first once it is well in reach.
 func _aim(reach: float) -> Enemy:
+	var prey := game.lucky
+	if prey != null and prey.alive and prey.position.distance_to(game.player.position) < reach * 0.85:
+		return prey
 	return game.grid.nearest(game.player.position, reach)
 
 

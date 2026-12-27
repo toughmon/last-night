@@ -24,6 +24,12 @@ var tick_usec := 0            ## game logic only, since the last report
 var tick_count := 0
 var _god := false
 var _start: Dictionary = {}
+var _met := 0                 ## --lucky=40: a lucky monster in every chapter at 0:40 (--kind=hyena: that one,
+                              ## --shy: it cannot be caught, to see how it gets away)
+var _chase := 0.0
+var _chased := 1.0
+var _prey := ""
+var _caught := 0
 
 
 func _init(owner: Game, args: Dictionary) -> void:
@@ -106,6 +112,8 @@ func steer() -> Vector2:
 	var chest := game.pickups.chest_position()
 	if chest != Vector2.INF and p.distance_to(chest) < 900.0:
 		goal = chest
+	if game.lucky != null:
+		goal = game.lucky.position
 	if goal == Vector2.INF:
 		goal = game.arena.center
 	var near := game.grid.in_circle(p, 260.0)
@@ -129,6 +137,8 @@ func steer() -> Vector2:
 func _danger(at: Vector2, ahead: float, near: Array) -> float:
 	var sum := 0.0
 	for e: Enemy in near:
+		if e == game.lucky:
+			continue
 		var there := e.position + (at - e.position).limit_length(e.speed * ahead)
 		var gap := at.distance_to(there) - e.radius - Db.PLAYER.radius
 		if gap < 8.0:
@@ -154,6 +164,20 @@ func after_tick() -> void:
 	if _god:
 		game.player.hp = game.player.max_hp
 	_peak = maxi(_peak, game.enemies.size())
+	if _start.has("lucky") and _met != game.chapter and game.time >= float(_start.lucky):
+		_met = game.chapter
+		var e := game.spawner.spawn_lucky(_start.get("kind", Db.LUCKY_KINDS.keys()[randi() % 3]))
+		if _start.has("shy"):
+			e.max_hp = 1.0e9
+			e.hp = e.max_hp
+	if game.lucky != null:
+		_prey = game.lucky.kind
+		_chase = game.lucky.age
+		_chased = game.lucky.hp / game.lucky.max_hp
+	elif _chase > 0.0:
+		print("LUCKY ch=%d %s %s after %.1fs, health %d%%, gold %d" % [game.chapter, _prey, "caught" if game.lucky_caught > _caught else "lost", _chase, 100.0 * _chased, game.gold])
+		_caught = game.lucky_caught
+		_chase = 0.0
 	if game.state != _state:
 		_state = game.state
 		if _state in [Game.State.CLEARED, Game.State.WON]:

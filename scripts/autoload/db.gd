@@ -158,12 +158,15 @@ const PICKUPS := {
 	bomb = {name = "폭탄", scale = 0.42},
 	watch = {name = "회중시계", scale = 0.42},
 	rosary = {name = "로자리오 십자가", scale = 0.42},
+	crystal_toad = {name = "호박 수정", scale = 0.42},
+	crystal_hyena = {name = "자수정", scale = 0.42},
+	crystal_weasel = {name = "비취 수정", scale = 0.42},
 }
 ## Random field drops: [id, weight]
 const DROPS := [["coins", 40], ["potion", 22], ["chicken", 9], ["magnet", 9], ["bomb", 8], ["watch", 7], ["rosary", 5]]
 
 # --------------------------------------------------------------------- enemies
-# ai: chase | lunge | float | shoot | flock | stalk ; on death: split | burst
+# ai: chase | lunge | float | shoot | flock | stalk (and flee, for LUCKY_KINDS) ; on death: split | burst
 const ENEMIES := {
 	shadow_imp = {ch = 1, hp = 11, speed = 92, dmg = 7, r = 24, xp = 1, s = 0.34, ai = "lunge", fly = true},
 	grave_serpent = {ch = 1, hp = 17, speed = 74, dmg = 8, r = 26, xp = 1, s = 0.36, ai = "chase"},
@@ -199,6 +202,25 @@ const ENEMIES := {
 	dawn_wraith = {ch = 5, hp = 26, speed = 96, dmg = 14, r = 26, xp = 2, s = 0.39, ai = "shoot", shot = "dawn", fly = true},
 	frost_gargoyle = {ch = 5, hp = 56, speed = 78, dmg = 19, r = 34, xp = 3, s = 0.43, ai = "lunge", heavy = true, fly = true},
 	bell_golem = {ch = 5, hp = 92, speed = 52, dmg = 23, r = 38, xp = 5, s = 0.48, ai = "chase", heavy = true},
+}
+
+## A rare find: a lucky monster that never strikes. It shows itself, runs from the
+## hero in spurts, sheds a coin for every `shed` of its health and is gone after
+## `stay` seconds. At most one comes per chapter, of a random kind, at a random
+## moment between `from` and `to`. Luck raises the chance: chance * (1 + luck).
+const LUCKY := {
+	chance = 0.10, from = 30.0, to = 115.0, stay = 12.0, greet = 0.9, leave = 0.9,
+	coins = 20, gems = 6, shed = 0.125, legend = 0.10,
+}
+## Poses, effects and the crystal they leave are named after them: sprites/lucky.
+## `disc` and `ring`: height of the floor circle's middle within its picture.
+const LUCKY_KINDS := {
+	toad = {name = "행운 두꺼비", call = "달아나기 전에 잡아라", hp = 72, speed = 180, dmg = 0, r = 30, s = 0.45, ai = "flee", heavy = true,
+		run = 1.3, rest = 0.9, disc = 0.77, ring = 0.65, trail = 34.0},
+	hyena = {name = "무덤 하이에나", call = "땅을 파고 숨기 전에 잡아라", hp = 68, speed = 198, dmg = 0, r = 34, s = 0.60, ai = "flee", heavy = true,
+		run = 1.1, rest = 1.0, disc = 0.5, ring = 0.64, trail = 40.0},
+	weasel = {name = "교활한 족제비", call = "금화를 챙겨 달아나기 전에 잡아라", hp = 62, speed = 190, dmg = 0, r = 30, s = 0.55, ai = "flee", heavy = true,
+		run = 1.5, rest = 0.8, disc = 0.68, ring = 0.64, trail = 34.0},
 }
 
 const AFFIXES := {

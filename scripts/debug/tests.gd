@@ -33,7 +33,7 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--test="):
 			which = arg.trim_prefix("--test=")
-	for group: String in ["gacha", "build", "save", "content", "input", "flow", "hero", "upgrade", "foes"]:
+	for group: String in ["gacha", "build", "save", "content", "input", "flow", "hero", "upgrade", "foes", "lucky"]:
 		if which == "all" or which == group:
 			await call("_test_" + group)
 	check("no script errors", _watch.errors == 0, _watch.errors)
@@ -609,6 +609,34 @@ func _test_hero() -> void:
 	game.spawner._elites.clear()
 	game.spawner._minis.clear()
 	game.spawner.boss_out = true
+	# he looks at what he strikes, standing, running at it and running away
+	for skin: String in Db.SKINS:
+		game.player.setup(game, skin)
+		if Art.has("hero/rig/%s/mace" % skin):
+			check(skin + ": carries the mace ahead of the body", Art.info("hero/rig/%s/mace" % skin).at[0] > 0.0, Art.info("hero/rig/%s/mace" % skin).at)
+		var target := _lone(game, func() -> Enemy: return game.spawner.spawn("frost_knight", game.player.position))
+		game.arsenal.armed = true
+		var wrong := 0
+		var blows := 0
+		for side: float in [-1.0, 1.0]:
+			for walk: float in [0.0, -1.0, 1.0]:
+				for i in 40:          # let the last swing end before the foe changes sides
+					game.player.tick(DT, Vector2.ZERO)
+				for i in 100:
+					target.position = game.player.position + Vector2(62.0 * side, 0)
+					game.player.hp = game.player.max_hp
+					game.grid.rebuild(game.enemies)
+					game.arsenal.tick(DT)
+					game.player.tick(DT, Vector2(walk, 0))
+					if game.player.rig.busy():
+						blows += 1
+						wrong += int(game.player.rig.scale.x * side < 0.0)
+		check(skin + ": looks at the foe he strikes", blows > 60 and wrong == 0, [blows, wrong])
+	game.player.setup(game, "default")
+	_lone(game, func() -> Enemy: return game.spawner.spawn("frost_knight", game.player.position)).alive = false
+	game._bury(0.0)
+	game.arsenal.armed = true
+	game.spawner.boss_out = true
 	check("a run begins with the mace in hand and five empty slots", game.build.weapons.is_empty() and Db.MAX_WEAPONS == 5)
 	var foe := game.spawner.spawn("frost_knight", game.player.position + Vector2(60, 0))
 	foe.max_hp = 1.0e9
@@ -960,3 +988,161 @@ func _test_foes() -> void:
 		_ticks(game, 0.9)
 		check(id + " lies down", e.frame >= 10 + int(Art.info(e.walk_key).hit) + 3, e.frame)
 	await _close(game)
+
+
+# ------------------------------------------------------------ the lucky monsters
+func _test_lucky() -> void:
+	const DT := 1.0 / 60.0
+	_fresh()
+	var game := await _new_game()
+	var kinds: Array = Db.LUCKY_KINDS.keys()
+	for kind: String in kinds:
+		var m: Dictionary = Art.info("foes/lucky/" + kind)
+		check(kind + " runs", m.walk == 10 and m.stride > 60.0 and Art.tex("foes/lucky/" + kind).get_size() == Vector2(m.size[0] * m.cols, m.size[1] * m.rows))
+		for part: String in ["greet", "rest", "hurt", "down", "burst", "circle", "pillar", "jackpot", "ring", "remains", "soul", "charm", "print"]:
+			check("%s has its %s" % [kind, part], Art.has("lucky/%s/%s" % [kind, part]))
+		check(kind + " has a way out", Art.has("lucky/%s/%s" % [kind, "smoke" if kind == "toad" else "vortex"]))
+		check(kind + " leaves a crystal", Db.PICKUPS.has("crystal_" + kind) and Art.has("pickups/crystal_" + kind))
+		check(kind + " loads ahead", Spawner.lucky_pictures(kind).all(func(key: String) -> bool: return Art.has(key)) and Spawner.lucky_pictures(kind).size() >= 15)
+	var tally := {}
+	# how often it comes: one roll per chapter, 1 in 10, more with luck
+	check("the chance is 10%", is_equal_approx(game.spawner.lucky_chance(), 0.10), game.spawner.lucky_chance())
+	for luck: float in [0.0, 0.4]:
+		game.build.base = {luck = luck}
+		var came := 0
+		var early := 0
+		for i in 4000:
+			game.spawner.begin(1)
+			game.spawner._elites.clear()
+			game.spawner._minis.clear()
+			game.spawner._swarms.clear()
+			game.spawner._debt = -9999.0
+			var before := game.lucky_seen
+			game.time = Db.LUCKY.from - 0.1
+			game.spawner.tick(0.0)
+			early += game.lucky_seen - before
+			game.time = Db.LUCKY.to + 0.1
+			for k in 3:
+				game.spawner.tick(0.0)
+			came += game.lucky_seen - before
+			if game.lucky != null:
+				tally[game.lucky.kind] = tally.get(game.lucky.kind, 0) + 1
+				game.lucky.alive = false
+				game._bury(0.0)
+		var want := 0.10 * (1.0 + luck)
+		check("it comes in %d%% of chapters" % roundi(want * 100.0), absf(came / 4000.0 - want) < 0.018, came / 4000.0)
+		check("never before its time", early == 0, early)
+	game.build.base = {}
+	game.fx.clear()
+	check("each of the three gets its turn", tally.size() == 3 and tally.values().min() > 0.75 * tally.values().max() - 20, tally)
+	for e: Enemy in game.enemies:
+		game._recycle(e)
+	game.enemies = []
+	game._dying.clear()
+
+	# it runs, harms nobody, stays on the map and near the view, and leaves
+	for n in range(1, 6):
+		game.chapter = n
+		for corner: Vector2 in [Vector2(0.5, 0.5), Vector2(0.02, 0.03), Vector2(0.97, 0.5)]:
+			var kind: String = kinds[(n + int(corner.x * 10.0)) % 3]
+			var e := _lone(game, func() -> Enemy: return game.spawner.spawn_lucky(kind))
+			game.player.position = game.arena.clamp_inside(Db.MAP_SIZE * corner)
+			game.lucky = null
+			e.alive = false
+			game._bury(0.0)
+			e = game.spawner.spawn_lucky(kind)
+			var seen := {}
+			e.max_hp = 1.0e9
+			e.hp = e.max_hp
+			var label := "%s in chapter %d at %s: " % [kind, n, corner]
+			var first := e.position.distance_to(game.player.position)
+			var hp := game.player.hp
+			var nearest := INF
+			var farthest := 0.0
+			var outside := 0.0
+			var time := 0.0
+			var way := 0.0
+			while game.lucky != null and time < 20.0:
+				var was := e.position
+				game.tick(DT)
+				time += DT
+				if game.lucky != null:
+					seen[e._key.get_file() if e._strip.is_empty() else "run"] = true
+					way += was.distance_to(e.position)
+					nearest = minf(nearest, e.position.distance_to(game.player.position))
+					farthest = maxf(farthest, e.position.distance_to(game.player.position))
+					outside = maxf(outside, e.position.distance_to(game.arena.clamp_inside(e.position)))
+			check(label + "turns up a run away", first > 200.0 and first < 480.0, first)
+			check(label + "stays 12 seconds", absf(time - Db.LUCKY.stay) < 0.1, time)
+			check(label + "runs about", way > 700.0, way)
+			check(label + "keeps its distance", nearest > 110.0 and farthest < 620.0, [nearest, farthest])
+			check(label + "greets, runs, rests and leaves", seen.has("greet") and seen.has("run") and seen.has("rest") and (seen.has("leave") or kind == "toad") and not seen.has("hurt"), seen.keys())
+			check(label + "stays on the map", outside < 12.0, outside)
+			check(label + "does no harm", is_equal_approx(game.player.hp, hp), [hp, game.player.hp])
+			check(label + "fades without a reward", not e.alive and game.pickups.count() == 0 and game.lucky_caught == 0)
+
+	# a hero who gives chase gets there
+	game.chapter = 1
+	var reached := 0
+	for i in 12:
+		var e := _lone(game, func() -> Enemy: return game.spawner.spawn_lucky(kinds[i % 3]))
+		var close := false
+		while game.lucky != null and not close:
+			game.player.position = game.arena.push_out(game.arena.clamp_inside(game.player.position + game.player.position.direction_to(e.position) * Db.PLAYER.speed * DT), Db.PLAYER.radius)
+			game.tick(DT)
+			close = e.position.distance_to(game.player.position) < Db.MELEE.reach
+		reached += int(close)
+	check("it can be run down", reached >= 10, reached)
+
+	# the countdown waits while it is frozen; blows shed coins; death pays out
+	var e := _lone(game, func() -> Enemy: return game.spawner.spawn_lucky("weasel"))
+	game.freeze_time = 2.0
+	var left := e.left
+	_ticks(game, 1.0)
+	check("the clock stops with the pocket watch", is_equal_approx(e.left, left) and game.lucky == e, [left, e.left])
+	game.freeze_time = 0.0
+	e.max_hp = 800.0
+	e.hp = 800.0
+	game.strike(e, 40.0, "fireball", game.player.position, 0.0)
+	check("a scratch sheds nothing", game.pickups._coins == int(e.hp < 700.0), [e.hp, game.pickups._coins])
+	while e.hp > 420.0:
+		game.strike(e, 40.0, "fireball", game.player.position, 0.0)
+	check("a coin for every eighth", game.pickups._coins == floori((800.0 - e.hp) / 100.0), [e.hp, game.pickups._coins])
+	game.tick(DT)
+	check("it looks hurt", e._key == "lucky/weasel/hurt", e._key)
+	var gold := game.gold + game.pickups.loose_gold()
+	var chests := 0
+	game.strike(e, 1.0e6, "fireball", game.player.position, 0.0)
+	check("caught", game.lucky == null and game.lucky_caught == 1 and not e.alive and e._key == "lucky/weasel/down", e._key)
+	var level := game.level
+	check("it leaves its crystal", game.pickups._live.any(func(q: Dictionary) -> bool: return q.id == "crystal_weasel"))
+	game.collect("crystal_weasel", game.player.position)
+	check("the crystal is worth a level", game.level == level + 1, [level, game.level])
+	var paid := game.gold + game.pickups.loose_gold() - gold
+	check("twenty coins and what was left in the sack", paid >= Db.LUCKY.coins * game.coin_worth() and paid <= (Db.LUCKY.coins + 8) * game.coin_worth(), paid)
+	game.pickups.vacuum()
+	_ticks(game, 3.0)
+	check("all of it reaches the purse", game.gold >= paid, [game.gold, paid])
+	for i in 600:
+		game.pickups.clear()
+		game.fx.clear()
+		var again := _lone(game, func() -> Enemy: return game.spawner.spawn_lucky(kinds[i % 3]))
+		game.strike(again, 1.0e12, "fireball", game.player.position, 0.0)
+		chests += int(game.pickups.has_chest())
+	check("a legendary chest now and then", chests > 30 and chests < 95, chests)
+
+	# weapons go for it; the boss's death and the next chapter leave no trace
+	e = _lone(game, func() -> Enemy: return game.spawner.spawn_lucky("hyena"))
+	var other := game.spawner.spawn("skeleton_knight", game.player.position + Vector2(60, 0))
+	e.position = game.player.position + Vector2(-200, 0)
+	game.grid.rebuild(game.enemies)
+	check("in reach it is the first target", game.arsenal._aim(400.0) == e and game.arsenal._aim(150.0) == other,
+		[game.lucky == e, e.position - game.player.position, other.position - game.player.position, game.arsenal._aim(400.0) == e, game.arsenal._aim(150.0)])
+	game.start_chapter(2)
+	check("a new chapter starts without it", game.lucky == null and game.enemies.is_empty())
+	e = game.spawner.spawn_lucky("toad")
+	game.spawner.spawn_boss()
+	game.strike(game.boss, 1.0e9, "fireball", game.player.position, 0.0)
+	game.tick(DT)
+	check("it goes down with the boss", game.lucky == null)
+	_close(game)

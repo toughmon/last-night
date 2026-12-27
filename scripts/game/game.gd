@@ -31,6 +31,9 @@ var spawner := Spawner.new()
 var grid := SpatialGrid.new(Db.MAP_SIZE)
 var enemies: Array = []
 var boss: Enemy = null
+var lucky: Enemy = null      ## a lucky monster, while it is about
+var lucky_seen := 0
+var lucky_caught := 0
 var pilot: Autopilot = null
 var actor_material := ShaderMaterial.new()
 
@@ -78,9 +81,11 @@ func start_chapter(n: int) -> void:
 	chapter = n
 	time = 0.0
 	boss = null
+	lucky = null
 	state = State.PLAY
 	for e: Enemy in enemies:
-		_recycle(e)
+		if e.alive:              # the dead are in the other list already
+			_recycle(e)
 	enemies = []
 	for e: Enemy in _dying:
 		_recycle(e)
@@ -103,6 +108,7 @@ func start_chapter(n: int) -> void:
 	if n > 1:
 		Art.forget("foes/")
 		Art.forget("miniboss/")
+		Art.forget("lucky/")
 		Art.forget("boss/ch%d/" % (n - 1))
 	Art.warm(Spawner.pictures(n))
 
@@ -181,6 +187,8 @@ func _bury(dt: float) -> void:
 		if not e.alive:
 			gone = true
 			break
+	if lucky != null and not lucky.alive:
+		lucky = null
 	if gone:
 		enemies = enemies.filter(func(e: Enemy) -> bool: return e.alive)
 	for i in range(_dying.size() - 1, -1, -1):
@@ -247,6 +255,8 @@ func strike(e: Enemy, amount: float, weapon: String, from: Vector2, knock: float
 		amount = Affixes.on_hit(e, amount, self)
 	amount = maxf(1.0, amount * randf_range(0.92, 1.08))
 	damage_by[weapon] = damage_by.get(weapon, 0.0) + minf(amount, e.hp)
+	if e == lucky:
+		_shed_gold(e, amount)
 	e.hp -= amount
 	e.hit_flash((0.45 if quiet else 1.0) * (0.35 if e.rank >= Enemy.Rank.MINIBOSS else 1.0))
 	if knock != 0.0 and e.rank < Enemy.Rank.MINIBOSS:
@@ -280,6 +290,9 @@ func _kill(e: Enemy) -> void:
 		player.heal(2.0)
 		fx.number(player.position - Vector2(0, 130), 2.0, false, Color(0.5, 0.9, 0.5))
 	var spot := e.position
+	if e == lucky:
+		_on_lucky_caught(e)
+		return
 	match e.rank:
 		Enemy.Rank.NORMAL:
 			pickups.gem(spot, e.xp)
@@ -317,6 +330,83 @@ func coin_worth() -> int:
 func _scatter_gold(at: Vector2, coins: int) -> void:
 	for i in coins:
 		pickups.coin(at + Vector2.from_angle(TAU * i / coins + 0.4) * randf_range(50.0, 110.0), coin_worth())
+
+
+# --------------------------------------------------------- the lucky monsters
+## One of their own effects; `up`: how far above the feet.
+func _lucky_fx(e: Enemy, part: String, up: float, size: float, alpha: float, life: float, opts := {}) -> void:
+	opts.merge({key = "lucky/%s/%s" % [e.kind, part], must = true, grow = 0.0, hold = 0.5})
+	fx.burst("", e.position - Vector2(0, up), size, Color(1, 1, 1, alpha), life, opts)
+
+
+## A circle on the ground: `middle` is where its centre lies within the picture.
+func _lucky_floor(e: Enemy, part: String, middle: float, size: float, alpha: float, life: float, opts := {}) -> void:
+	opts.merge({floor = true})
+	var tall := Art.tex("lucky/%s/%s" % [e.kind, part]).get_height() * size * float(opts.get("squash", 1.0))
+	_lucky_fx(e, part, tall * (middle - 0.5) - e.radius * 0.5, size, alpha, life, opts)
+
+
+func announce_lucky(e: Enemy) -> void:
+	lucky = e
+	lucky_seen += 1
+	_lucky_floor(e, "circle", e.info.disc, 0.85, 0.85, 1.7, {squash = 0.55 if e.kind == "hyena" else 1.0})
+	_lucky_fx(e, "pillar", 118.0, 0.85, 0.55, 0.8, {add = true, hold = 0.2})
+	hud.banner(e.info.name, e.info.call, Color(0.98, 0.80, 0.36))
+	Sfx.ui("lucky")
+
+
+## A coin falls out for every eighth of its health.
+func _shed_gold(e: Enemy, amount: float) -> void:
+	var step: float = e.max_hp * Db.LUCKY.shed
+	var coins := floori((e.max_hp - maxf(e.hp - amount, 0.0)) / step) - floori((e.max_hp - e.hp) / step)
+	for i in coins:
+		pickups.coin(e.position + Vector2.from_angle(randf() * TAU) * randf_range(30.0, 60.0), coin_worth(), e.body_center())
+	if coins > 0:
+		e.startle()
+		_lucky_fx(e, "burst", 46.0, 0.34, 0.8, 0.4, {grow = 0.5, hold = 0.2})
+
+
+func _on_lucky_caught(e: Enemy) -> void:
+	lucky = null
+	lucky_caught += 1
+	var chest := e.body_center()
+	for i in Db.LUCKY.coins:
+		pickups.coin(e.position + Vector2.from_angle(TAU * i / Db.LUCKY.coins) * (84.0 + 42.0 * (i % 3) + randf() * 18.0), coin_worth(), chest)
+	for i in Db.LUCKY.gems:
+		pickups.gem(e.position + Vector2.from_angle(TAU * i / Db.LUCKY.gems) * 64.0, 1 + chapter)
+	pickups.drop("crystal_" + e.kind, e.position + Vector2(0, 74))
+	if randf() < Db.LUCKY.legend:
+		pickups.drop("chest_legend", e.position - Vector2(0, 60))
+	e.give_up()
+	_lucky_floor(e, "remains", 0.5, 0.42, 1.0, 5.0, {hold = 0.8})
+	_lucky_floor(e, "ring", e.info.ring, 1.1, 0.85, 0.9, {grow = 0.35, hold = 0.3})
+	_lucky_fx(e, "jackpot", 76.0, 0.85, 0.95, 0.8, {grow = 0.45, hold = 0.35})
+	_lucky_fx(e, "soul", 96.0, 0.5, 0.6, 1.8, {vel = Vector2(0, -52), hold = 0.35})
+	fx.text(chest - Vector2(0, 60), "대박!", Color(1.0, 0.84, 0.4))
+	_slowmo = 0.25
+	shake(6.0)
+	Sfx.ui("jackpot")
+
+
+## It has had enough: the last moment to stop it.
+func on_lucky_leaving(e: Enemy) -> void:
+	if e.kind == "hyena":
+		_lucky_fx(e, "burst", 30.0, 0.55, 0.9, Db.LUCKY.leave, {grow = 0.3})
+	if e.kind != "toad":
+		_lucky_floor(e, "vortex", 0.6, 0.62, 0.95, Db.LUCKY.leave + 0.7, {hold = 0.7, squash = 0.6})
+	Sfx.play("throw", e.position)
+
+
+func on_lucky_gone(e: Enemy) -> void:
+	lucky = null
+	fx.text(e.body_center() - Vector2(0, 40), "달아났다", Color(0.78, 0.74, 0.68))
+	if e.kind == "toad":
+		_lucky_fx(e, "smoke", 52.0, 0.6, 0.8, 0.8, {grow = 0.4, hold = 0.2})
+	for i in 5:
+		shadows.puff(e.position + Vector2(randf_range(-24, 24), randf_range(-6, 10)), Vector2(randf_range(-90, 90), 60))
+	e.vanish()
+	_dying.append(e)
+	Sfx.play("throw", e.position)
 
 
 func gain_gold(amount: float) -> float:
@@ -503,6 +593,9 @@ func collect(id: String, at: Vector2) -> void:
 			fx.burst("heal", at - Vector2(0, 50), 0.62, Color.WHITE, 0.7, {vel = Vector2(0, -30)})
 			fx.text(above, "+%d" % roundi(amount), Color(0.55, 0.92, 0.55))
 			Sfx.play("heal", at)
+		"crystal_toad", "crystal_hyena", "crystal_weasel":
+			gain_xp(Db.xp_needed(level))
+			fx.text(above, Db.PICKUPS[id].name + ": 레벨 상승", Color(0.95, 0.86, 0.55))
 		"magnet":
 			pickups.vacuum()
 			fx.text(above, "경험과 금화를 끌어모은다", Color(0.6, 0.75, 1.0))

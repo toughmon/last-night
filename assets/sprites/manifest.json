@@ -1429,6 +1429,36 @@
    223
   ]
  },
+ "enemies/lucky/hyena": {
+  "size": [
+   281,
+   201
+  ],
+  "anchor": [
+   153,
+   198
+  ]
+ },
+ "enemies/lucky/toad": {
+  "size": [
+   250,
+   245
+  ],
+  "anchor": [
+   144,
+   241
+  ]
+ },
+ "enemies/lucky/weasel": {
+  "size": [
+   202,
+   213
+  ],
+  "anchor": [
+   115,
+   210
+  ]
+ },
  "foes/boss/ch1": {
   "ext": "webp",
   "size": [
@@ -2349,6 +2379,66 @@
   "hit": 6,
   "fall": 4
  },
+ "foes/lucky/hyena": {
+  "ext": "webp",
+  "size": [
+   217,
+   157
+  ],
+  "anchor": [
+   123.0,
+   147.4
+  ],
+  "cols": 5,
+  "rows": 2,
+  "scale": 0.72,
+  "stride": 184.0,
+  "tall": 201,
+  "beat": 0.0,
+  "walk": 10,
+  "hit": 0,
+  "fall": 0
+ },
+ "foes/lucky/toad": {
+  "ext": "webp",
+  "size": [
+   188,
+   187
+  ],
+  "anchor": [
+   108.3,
+   181.2
+  ],
+  "cols": 5,
+  "rows": 2,
+  "scale": 0.72,
+  "stride": 112.7,
+  "tall": 245,
+  "beat": 0.0,
+  "walk": 10,
+  "hit": 0,
+  "fall": 0
+ },
+ "foes/lucky/weasel": {
+  "ext": "webp",
+  "size": [
+   155,
+   163
+  ],
+  "anchor": [
+   89.0,
+   158.4
+  ],
+  "cols": 5,
+  "rows": 2,
+  "scale": 0.72,
+  "stride": 221.8,
+  "tall": 213,
+  "beat": 0.0,
+  "walk": 10,
+  "hit": 0,
+  "fall": 0
+ },
  "foes/mini/archbishop": {
   "ext": "webp",
   "size": [
@@ -2808,11 +2898,11 @@
    122
   ],
   "anchor": [
-   60.0,
+   7.0,
    7.0
   ],
   "at": [
-   -60,
+   60,
    -5
   ]
  },
@@ -2822,7 +2912,7 @@
    46
   ],
   "anchor": [
-   46.0,
+   52.0,
    -16.0
   ]
  },
@@ -2856,7 +2946,7 @@
    286
   ],
   "anchor": [
-   128.0,
+   115.0,
    183.0
   ],
   "gap": 27
@@ -3280,11 +3370,11 @@
    118
   ],
   "anchor": [
-   57.0,
+   8.0,
    3.0
   ],
   "at": [
-   -57,
+   57,
    0
   ]
  },
@@ -3294,7 +3384,7 @@
    46
   ],
   "anchor": [
-   47.0,
+   54.0,
    -16.0
   ]
  },
@@ -3328,7 +3418,7 @@
    301
   ],
   "anchor": [
-   115.0,
+   134.0,
    184.0
   ],
   "gap": 28
@@ -3339,7 +3429,7 @@
    356
   ],
   "anchor": [
-   193.0,
+   173.0,
    353.0
   ]
  },
@@ -3372,11 +3462,11 @@
    126
   ],
   "anchor": [
-   73.0,
+   7.0,
    5.0
   ],
   "at": [
-   -63,
+   63,
    -3
   ]
  },
@@ -3386,7 +3476,7 @@
    46
   ],
   "anchor": [
-   51.0,
+   57.0,
    -16.0
   ]
  },
@@ -3420,7 +3510,7 @@
    304
   ],
   "anchor": [
-   90.0,
+   165.0,
    185.0
   ],
   "gap": 32
@@ -3431,7 +3521,7 @@
    285
   ],
   "anchor": [
-   202.0,
+   156.0,
    281.0
   ]
  },
@@ -3464,11 +3554,11 @@
    126
   ],
   "anchor": [
-   72.0,
+   7.0,
    5.0
   ],
   "at": [
-   -62,
+   62,
    -3
   ]
  },
@@ -3478,7 +3568,7 @@
    46
   ],
   "anchor": [
-   52.0,
+   59.0,
    -16.0
   ]
  },
@@ -3512,7 +3602,7 @@
    314
   ],
   "anchor": [
-   122.0,
+   195.0,
    197.0
   ],
   "gap": 33
@@ -3523,7 +3613,7 @@
    344
   ],
   "anchor": [
-   194.0,
+   184.0,
    340.0
   ]
  },
@@ -3556,11 +3646,11 @@
    124
   ],
   "anchor": [
-   75.0,
+   7.0,
    5.0
   ],
   "at": [
-   -60,
+   60,
    -1
   ]
  },
@@ -3580,7 +3670,7 @@
    46
   ],
   "anchor": [
-   50.0,
+   56.0,
    -16.0
   ]
  },
@@ -3624,7 +3714,7 @@
    302
   ],
   "anchor": [
-   98.0,
+   190.0,
    183.0
   ],
   "gap": 31
@@ -3658,11 +3748,11 @@
    119
   ],
   "anchor": [
-   57.0,
+   8.0,
    5.0
   ],
   "at": [
-   -55,
+   55,
    2
   ]
  },
@@ -3682,7 +3772,7 @@
    46
   ],
   "anchor": [
-   46.0,
+   52.0,
    -16.0
   ]
  },
@@ -3726,7 +3816,7 @@
    283
   ],
   "anchor": [
-   115.0,
+   133.0,
    184.0
   ],
   "gap": 27
@@ -4611,6 +4701,446 @@
    154
   ]
  },
+ "lucky/hyena/burst": {
+  "size": [
+   230,
+   298
+  ],
+  "anchor": [
+   119,
+   293
+  ]
+ },
+ "lucky/hyena/charm": {
+  "size": [
+   123,
+   170
+  ],
+  "anchor": [
+   62,
+   166
+  ]
+ },
+ "lucky/hyena/circle": {
+  "size": [
+   236,
+   238
+  ],
+  "anchor": [
+   137,
+   216
+  ]
+ },
+ "lucky/hyena/down": {
+  "size": [
+   223,
+   215
+  ],
+  "anchor": [
+   107,
+   212
+  ]
+ },
+ "lucky/hyena/greet": {
+  "size": [
+   263,
+   200
+  ],
+  "anchor": [
+   158,
+   196
+  ]
+ },
+ "lucky/hyena/hurt": {
+  "size": [
+   216,
+   214
+  ],
+  "anchor": [
+   117,
+   210
+  ]
+ },
+ "lucky/hyena/jackpot": {
+  "size": [
+   201,
+   274
+  ],
+  "anchor": [
+   106,
+   257
+  ]
+ },
+ "lucky/hyena/leave": {
+  "size": [
+   215,
+   223
+  ],
+  "anchor": [
+   110,
+   219
+  ]
+ },
+ "lucky/hyena/pillar": {
+  "size": [
+   232,
+   338
+  ],
+  "anchor": [
+   109,
+   325
+  ]
+ },
+ "lucky/hyena/print": {
+  "size": [
+   48,
+   44
+  ],
+  "anchor": [
+   24,
+   22
+  ]
+ },
+ "lucky/hyena/remains": {
+  "size": [
+   214,
+   180
+  ],
+  "anchor": [
+   103,
+   177
+  ]
+ },
+ "lucky/hyena/rest": {
+  "size": [
+   238,
+   248
+  ],
+  "anchor": [
+   148,
+   244
+  ]
+ },
+ "lucky/hyena/ring": {
+  "size": [
+   229,
+   248
+  ],
+  "anchor": [
+   109,
+   234
+  ]
+ },
+ "lucky/hyena/soul": {
+  "size": [
+   198,
+   369
+  ],
+  "anchor": [
+   91,
+   335
+  ]
+ },
+ "lucky/hyena/vortex": {
+  "size": [
+   225,
+   265
+  ],
+  "anchor": [
+   102,
+   261
+  ]
+ },
+ "lucky/toad/burst": {
+  "size": [
+   238,
+   302
+  ],
+  "anchor": [
+   129,
+   286
+  ]
+ },
+ "lucky/toad/charm": {
+  "size": [
+   133,
+   140
+  ],
+  "anchor": [
+   59,
+   137
+  ]
+ },
+ "lucky/toad/circle": {
+  "size": [
+   242,
+   271
+  ],
+  "anchor": [
+   137,
+   259
+  ]
+ },
+ "lucky/toad/down": {
+  "size": [
+   285,
+   205
+  ],
+  "anchor": [
+   139,
+   202
+  ]
+ },
+ "lucky/toad/greet": {
+  "size": [
+   227,
+   245
+  ],
+  "anchor": [
+   113,
+   242
+  ]
+ },
+ "lucky/toad/hurt": {
+  "size": [
+   253,
+   235
+  ],
+  "anchor": [
+   129,
+   228
+  ]
+ },
+ "lucky/toad/jackpot": {
+  "size": [
+   191,
+   302
+  ],
+  "anchor": [
+   91,
+   297
+  ]
+ },
+ "lucky/toad/pillar": {
+  "size": [
+   237,
+   319
+  ],
+  "anchor": [
+   109,
+   307
+  ]
+ },
+ "lucky/toad/print": {
+  "size": [
+   47,
+   48
+  ],
+  "anchor": [
+   23,
+   24
+  ]
+ },
+ "lucky/toad/remains": {
+  "size": [
+   226,
+   230
+  ],
+  "anchor": [
+   117,
+   226
+  ]
+ },
+ "lucky/toad/rest": {
+  "size": [
+   243,
+   186
+  ],
+  "anchor": [
+   113,
+   183
+  ]
+ },
+ "lucky/toad/ring": {
+  "size": [
+   212,
+   184
+  ],
+  "anchor": [
+   100,
+   174
+  ]
+ },
+ "lucky/toad/smoke": {
+  "size": [
+   254,
+   310
+  ],
+  "anchor": [
+   116,
+   297
+  ]
+ },
+ "lucky/toad/soul": {
+  "size": [
+   189,
+   316
+  ],
+  "anchor": [
+   89,
+   304
+  ]
+ },
+ "lucky/weasel/burst": {
+  "size": [
+   231,
+   318
+  ],
+  "anchor": [
+   124,
+   312
+  ]
+ },
+ "lucky/weasel/charm": {
+  "size": [
+   131,
+   168
+  ],
+  "anchor": [
+   55,
+   165
+  ]
+ },
+ "lucky/weasel/circle": {
+  "size": [
+   258,
+   284
+  ],
+  "anchor": [
+   143,
+   269
+  ]
+ },
+ "lucky/weasel/down": {
+  "size": [
+   245,
+   228
+  ],
+  "anchor": [
+   117,
+   224
+  ]
+ },
+ "lucky/weasel/greet": {
+  "size": [
+   193,
+   231
+  ],
+  "anchor": [
+   102,
+   227
+  ]
+ },
+ "lucky/weasel/hurt": {
+  "size": [
+   220,
+   212
+  ],
+  "anchor": [
+   121,
+   208
+  ]
+ },
+ "lucky/weasel/jackpot": {
+  "size": [
+   202,
+   296
+  ],
+  "anchor": [
+   94,
+   290
+  ]
+ },
+ "lucky/weasel/leave": {
+  "size": [
+   171,
+   235
+  ],
+  "anchor": [
+   97,
+   229
+  ]
+ },
+ "lucky/weasel/pillar": {
+  "size": [
+   233,
+   359
+  ],
+  "anchor": [
+   119,
+   347
+  ]
+ },
+ "lucky/weasel/print": {
+  "size": [
+   46,
+   48
+  ],
+  "anchor": [
+   23,
+   24
+  ]
+ },
+ "lucky/weasel/remains": {
+  "size": [
+   248,
+   217
+  ],
+  "anchor": [
+   133,
+   214
+  ]
+ },
+ "lucky/weasel/rest": {
+  "size": [
+   173,
+   251
+  ],
+  "anchor": [
+   93,
+   248
+  ]
+ },
+ "lucky/weasel/ring": {
+  "size": [
+   222,
+   227
+  ],
+  "anchor": [
+   105,
+   208
+  ]
+ },
+ "lucky/weasel/soul": {
+  "size": [
+   201,
+   337
+  ],
+  "anchor": [
+   110,
+   306
+  ]
+ },
+ "lucky/weasel/vortex": {
+  "size": [
+   230,
+   267
+  ],
+  "anchor": [
+   112,
+   261
+  ]
+ },
  "miniboss/archbishop": {
   "size": [
    327,
@@ -4789,6 +5319,36 @@
   "anchor": [
    69,
    95
+  ]
+ },
+ "pickups/crystal_hyena": {
+  "size": [
+   126,
+   164
+  ],
+  "anchor": [
+   63,
+   160
+  ]
+ },
+ "pickups/crystal_toad": {
+  "size": [
+   113,
+   178
+  ],
+  "anchor": [
+   55,
+   175
+  ]
+ },
+ "pickups/crystal_weasel": {
+  "size": [
+   116,
+   185
+  ],
+  "anchor": [
+   59,
+   181
   ]
  },
  "pickups/gem_large": {

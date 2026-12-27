@@ -61,6 +61,9 @@ func _rows(word: String) -> Array:
 			out.append({kind = id, data = Db.ENEMIES[id], rank = Enemy.Rank.NORMAL, mul = 1.0, key = Spawner.strip(id)})
 		if word == "elite" and Spawner.elite_strip(id) != Spawner.strip(id):
 			out.append({kind = id, data = Db.ENEMIES[id], rank = Enemy.Rank.ELITE, mul = 1.06, key = Spawner.elite_strip(id)})
+	if word == "lucky":
+		for id: String in Db.LUCKY_KINDS:
+			out.append({kind = id, data = Db.LUCKY_KINDS[id], rank = Enemy.Rank.NORMAL, mul = 1.0, key = "foes/lucky/" + id})
 	for id: String in Db.MINIBOSSES:
 		if word == "mini" or word == id:
 			out.append({kind = id, data = Db.MINIBOSSES[id], rank = Enemy.Rank.MINIBOSS, mul = 1.0, key = "foes/mini/" + id})
@@ -89,6 +92,9 @@ func _play(e: Enemy, column: int, row: Dictionary) -> void:
 				e.show_pose(folder + poses[column])
 			return
 		e.show_pose(folder + "defeat")
+	elif column < BLOWS and row.key.begins_with("foes/lucky/"):
+		e.act(["greet", "rest", "hurt", "leave", "down"][column])
+		return
 	elif column < BLOWS:
 		e.swing()
 		for i in int([0.05, 0.2, 0.3, 0.4, 0.52][column] * 60.0):

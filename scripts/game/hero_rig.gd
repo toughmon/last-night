@@ -21,7 +21,7 @@ const WINDUP := 0.13
 const LASH := 0.09                ## the mace flies forward
 const STRIKE := 0.27              ## ... and is drawn back by now
 const FLARE := 0.20               ## the lantern brightens before a spell flies
-const LAMP := Vector2(33, -26)    ## the lantern, from the hip
+const LAMP := Vector2(33, -26)    ## the lantern, from the hip; behind it on the skins that hold a mace of their own
 const PAINTED := 0.18             ## how long a painted strike is held; legs cannot move in it
 
 var facing := 1.0
@@ -53,7 +53,7 @@ var _cloth := ShaderMaterial.new()    ## for the upper body
 var _shade: Sprite2D
 var _torso: Sprite2D
 var _mace: Sprite2D               ## held by the upper body of most skins
-var _mace_turn := 0.0
+var _mace_turn := 0.0             ## how far it is raised in front of the body
 var _glow: Sprite2D               ## the light of the lantern
 var _lamp_t := 9.0
 var _whole: Sprite2D
@@ -235,7 +235,7 @@ func tick(dt: float, velocity: Vector2) -> void:
 		if Art.has(_key("whole_attack")):
 			if _act_t < PAINTED:
 				whole = "whole_attack"
-			mace = -1.2
+			mace = 0.8               # still low and ahead when the painted strike is over
 		lean = lerpf(0.10, 0.02, follow)
 		push = lerpf(20.0, 6.0, follow)
 		crouch = lerpf(9.0, 2.0, follow)
@@ -286,12 +286,12 @@ func tick(dt: float, velocity: Vector2) -> void:
 		_put(_mace, _key("mace"))
 		var at: Array = Art.info(_key("mace")).at
 		_mace.position = Vector2(at[0], at[1])
-		_mace.rotation = _mace_turn
+		_mace.rotation = -_mace_turn
 	# the lantern swings out of its place while the mace is at work
 	_glow.visible = _act == Act.NONE and _lamp_t < FLARE * 1.6
 	if _glow.visible:
 		var k := smoothstep(0.0, FLARE, _lamp_t) * (1.0 - smoothstep(FLARE, FLARE * 1.6, _lamp_t))
-		_glow.position = LAMP
+		_glow.position = LAMP * (Vector2(-1, 1) if Art.has(_key("mace")) else Vector2.ONE)
 		_glow.scale = Vector2.ONE * (0.12 + 0.30 * k)
 		_glow.modulate.a = 0.75 * k
 	_shade.position = _torso.position

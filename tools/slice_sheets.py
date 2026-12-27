@@ -276,6 +276,22 @@ MONSTERS = {
     4: ["rose_knight", "hedge_golem", "thorn_wolf", "golden_moth", "weeping_angel", "vine_serpent"],
     5: ["frost_knight", "snow_wolf", "frost_gargoyle", "bell_golem", "frozen_crow", "dawn_wraith"],
 }
+LUCKY = [("toad", "lucky-toad"), ("hyena", "grave-hyena"), ("weasel", "sly-weasel")]
+# speed lines, puffs and flying coins painted around the poses: the game adds its own
+LOOSE = {
+    "toad": [
+        [(1470, 205), (1660, 205), (1660, 262), (1600, 264), (1560, 266), (1548, 300), (1546, 400), (1572, 425), (1592, 470), (1594, 505), (1640, 515), (1660, 580), (1470, 580)],
+        [(1640, 530), (1795, 530), (1820, 545), (1900, 545), (1900, 520), (1935, 516), (2010, 516), (2010, 580), (1640, 580)],
+        [(1030, 780), (1092, 780), (1092, 845), (1030, 845)],
+        [(1010, 930), (1050, 930), (1074, 985), (1078, 1030), (1084, 1080), (1175, 1084), (1175, 1115), (1010, 1115)],
+        [(1402, 940), (1500, 940), (1500, 1010), (1430, 1008), (1402, 996)], [(1160, 1085), (1500, 1085), (1500, 1115), (1160, 1115)],
+        [(1600, 665), (1800, 665), (1800, 700), (1772, 748), (1730, 758), (1690, 785), (1660, 788), (1600, 780)],
+        [(1893, 760), (1965, 760), (1965, 850), (1893, 835)], [(1500, 1098), (2040, 1098), (2040, 1150), (1500, 1150)]],
+    "weasel": [
+        [(1290, 440), (1346, 440), (1350, 500), (1398, 508), (1385, 540), (1362, 562), (1346, 590), (1344, 608), (1404, 612), (1402, 580), (1412, 560), (1435, 534), (1475, 540), (1520, 520), (1545, 530),
+         (1552, 556), (1585, 582), (1648, 586), (1652, 560), (1645, 530), (1650, 512), (1710, 510), (1718, 490), (1840, 480), (1840, 690), (1290, 690)],
+        [(1340, 225), (1400, 225), (1452, 272), (1440, 285), (1340, 285)]],
+}
 CH1 = ["shadow_imp", "grave_serpent", "spear_wraith", "skeleton_knight", "plague_cultist", "stone_gargoyle"]
 
 # the bone mace of the sheets is no item: it is the hero's own blow and only
@@ -311,6 +327,26 @@ SHEETS = [
     S("boss-action-sheet", 3, 2, "boss/ch1", BOSS_ACT, scale=0.86, gamma=0.8),
     *[S(f"chapter{c}-boss", 3, 1, f"boss/ch{c}", BOSS_POSE, scale=0.6, gamma=0.8, haze=22) for c in (2, 3, 4, 5)],
     *[S(f"chapter{c}-boss-action", 3, 2, f"boss/ch{c}", BOSS_ACT, scale=0.86, gamma=0.8, haze=22) for c in (2, 3, 4, 5)],
+    # lucky monsters: the running picture is animated, the rest are painted poses.
+    # Poses that look left are mirrored, so that all of them look right.
+    S("lucky-toad-sheet", 3, 2, "lucky/toad", ["greet", "", "", "", "", ""], scale=0.43, gamma=1.12, floor=0.2),
+    S("lucky-toad-action", 4, 2, "lucky/toad", ["", "", "", "hurt", "", "", "rest", "down"], scale=0.55, gamma=1.08, floor=0.2,
+      erase=LOOSE["toad"]),
+    S("lucky-toad-action", 4, 2, "enemies/lucky", ["toad"] + [""] * 7, scale=0.55, gamma=1.08, floor=0.2, mirror=("toad",)),
+    S("grave-hyena-sheet", 3, 2, "lucky/hyena", ["", "greet", "", "", "rest", ""], scale=0.42, gamma=0.74),
+    S("grave-hyena-sheet", 3, 2, "enemies/lucky", ["", "", "hyena", "", "", ""], scale=0.42, gamma=0.74),
+    S("grave-hyena-action", 4, 2, "lucky/hyena", ["", "", "", "", "leave", "", "", "hurt"], scale=0.48, gamma=0.74, mirror=("hurt",),
+      erase=[[(1740, 1180), (1840, 1180), (1840, 1260), (1745, 1260)]]),
+    S("grave-hyena-action", 4, 2, "lucky/hyena", [""] * 6 + ["down", ""], scale=0.48, gamma=0.74),
+    S("sly-weasel-sheet", 3, 2, "lucky/weasel", ["", "", "", "greet", "", ""], scale=0.40, gamma=0.78, floor=0.12),
+    S("sly-weasel-action", 4, 2, "lucky/weasel", ["", "", "", "hurt", "rest", "", "down", "leave"], scale=0.45, gamma=0.78, floor=0.16, specks=400, mirror=("rest",),
+      erase=LOOSE["weasel"]),
+    S("sly-weasel-action", 4, 2, "enemies/lucky", ["", "weasel"] + [""] * 6, scale=0.45, gamma=0.78, floor=0.16),
+    *[S(f"{sheet}-effects", 4, 2, f"lucky/{who}", ["burst", "circle", "pillar", "smoke" if who == "toad" else "", "", "", "" if who == "toad" else "vortex", ""], stands=False, scale=0.5, haze=34, loose=True, specks=16,
+        glow={"circle", "pillar", "smoke"} | ({"burst"} if who != "hyena" else set())) for who, sheet in LUCKY],
+    *[S(f"{sheet}-defeat", 4, 2, f"lucky/{who}", ["jackpot", "ring", "remains", "soul", "", "", "", ""], stands=False, scale=0.45, haze=34, loose=True, specks=16, glow={"jackpot", "ring", "soul"}) for who, sheet in LUCKY],
+    *[S(f"{sheet}-defeat", 4, 2, f"lucky/{who}", [""] * 7 + ["charm"], stands=False, scale=0.3, haze=34) for who, sheet in LUCKY],
+    *[S(f"{sheet}-defeat", 4, 2, "pickups", [""] * 6 + [f"crystal_{who}", ""], stands=False, scale=0.36, gamma=0.9, haze=34) for who, sheet in LUCKY],
     # weapons, effects, items
     S("evolved-weapons-sheet", 3, 2, "weapons", skip("{}_evolved", WEAPONS_A), stands=False, scale=0.5, haze=34),
     S("evolved-weapons-sheet-2", 3, 2, "weapons", [f"{w}_evolved" for w in WEAPONS_B], stands=False, scale=0.5, haze=34),
@@ -330,6 +366,27 @@ SHEETS = [
     S("hero-skins-cards", 3, 2, "cards", SKINS, mode="icon", height=620, gamma=0.92),
     S("hero-legendary-card", 1, 1, "cards", ["eclipse"], mode="icon", height=1100, gamma=0.9),
 ]
+
+
+def lift_shadow(a, im, bg, part):
+    """A painted shadow under a leaping figure: broad, colourless and darker than
+    the backdrop. Looks only at the lowest `part` of the figure."""
+    body = np.nonzero((a > 0.5).sum(1) > 8)[0]
+    top, bottom = body.min(), body.max()
+    d = cv2.blur(bg - im, (5, 5))
+    dark = (d.min(2) > 1.0) & (d.max(2) - d.min(2) < 7) & (a > 0)
+    dark[:int(bottom - (bottom - top) * part)] = False
+    dark = cv2.morphologyEx(dark.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 5)))
+    dark = cv2.dilate(dark, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    a *= 1 - np.clip(cv2.GaussianBlur(dark.astype(np.float32), (0, 0), 1.0) * 1.6, 0, 1)
+    lab, n = ndi.label(a > 0.12, np.ones((3, 3)))
+    if n > 1:
+        area = np.bincount(lab.ravel(), minlength=n + 1)
+        light = np.bincount(lab.ravel(), im.max(2).ravel(), n + 1) / np.maximum(area, 1)
+        low = np.zeros(n + 1, bool)
+        for i, box in enumerate(ndi.find_objects(lab), 1):
+            low[i] = (area[i] < 700 or (light[i] < 48 and area[i] < area[1:].max() * 0.1)) and box[0].start > bottom - (bottom - top) * part * 1.3
+        a[low[lab]] = 0
 
 
 def fill_inside(alpha):
@@ -379,6 +436,10 @@ def process(cfg, manifest):
             continue
         src, bg, alpha = layers["glow" if name in glow_names else "main"]
         a = np.where(owner == i, alpha, 0).astype(np.float32)
+        for poly in cfg.get("erase", ()):
+            hole = np.zeros(a.shape, np.uint8)
+            cv2.fillPoly(hole, [np.array(poly, np.int32)], 255)
+            a *= 1 - cv2.GaussianBlur(hole, (0, 0), 1.0) / np.float32(255)
         if mode == "solid" and cfg.get("stands", True):
             body = np.nonzero((a > 0.5).sum(1) > 8)[0]
             top, bottom = body.min(), body.max()
@@ -387,6 +448,8 @@ def process(cfg, manifest):
             # shadows are flat slivers; boots and roots are thick, keep those
             thick = cv2.morphologyEx((a > 0.2).astype(np.uint8), cv2.MORPH_OPEN, np.ones((15, 5), np.uint8)) > 0
             a[strip & matte_solid.ground & ~thick] = 0
+        if "floor" in cfg:
+            lift_shadow(a, im, bg, cfg["floor"])
         if mode == "icon":
             a = fill_inside(a)
             col = src.copy()
@@ -404,6 +467,8 @@ def process(cfg, manifest):
         rgba, _ = crop(rgba, floor=30 if mode == "solid" and name not in glow_names else (70 if cfg["folder"] == "cards" else 10))
         s = cfg["scale"] if cfg["scale"] else cfg["height"] / rgba.shape[0]
         rgba = lift(resize(rgba, s), cfg["gamma"])
+        if name in cfg.get("mirror", ()):
+            rgba = rgba[:, ::-1].copy()
         path = OUT / cfg["folder"] / f"{name}.png"
         save(path, rgba)
         key = f"{cfg['folder']}/{name}"
@@ -448,6 +513,24 @@ def lift_from_icons(manifest):
     out = np.dstack([lum, lum, lum, np.clip(sl[..., 3] * 1.25, 0, 255)])
     save(OUT / "effects" / "slash_white.png", out)
     manifest["effects/slash_white"] = dict(size=[out.shape[1], out.shape[0]], anchor=[out.shape[1] // 2, out.shape[0] // 2])
+
+
+def lift_prints(manifest):
+    """One footprint of each lucky monster, turned to point to the right."""
+    for who, sheet, (x0, y0, x1, y1), turn in (("toad", "lucky-toad", (1384, 1132, 1446, 1190), -35), ("hyena", "grave-hyena", (1640, 846, 1738, 954), -72), ("weasel", "sly-weasel", (1526, 922, 1618, 1012), -72)):
+        im, bg, a = matte_glow(load(sheet + "-effects"), 0.5, 80.0)
+        rgba = resolve(im, bg, a)[y0:y1, x0:x1]
+        side = int(np.hypot(*rgba.shape[:2])) + 2
+        out = np.zeros((side, side, 4), np.float32)
+        oy, ox = (side - rgba.shape[0]) // 2, (side - rgba.shape[1]) // 2
+        out[oy:oy + rgba.shape[0], ox:ox + rgba.shape[1]] = rgba
+        out[..., :3] *= out[..., 3:] / 255
+        out = cv2.warpAffine(out, cv2.getRotationMatrix2D((side / 2, side / 2), turn, 1.0), (side, side), flags=cv2.INTER_CUBIC)
+        out[..., :3] /= np.maximum(out[..., 3:] / 255, 1e-3)
+        out, _ = crop(np.clip(out, 0, 255))
+        out = resize(out, 48.0 / max(out.shape[:2]))
+        save(OUT / "lucky" / who / "print.png", out)
+        manifest[f"lucky/{who}/print"] = dict(size=[out.shape[1], out.shape[0]], anchor=[out.shape[1] // 2, out.shape[0] // 2])
 
 
 def run_sheet(cfg):
@@ -521,6 +604,8 @@ def main():
         slice_ui(manifest)
     if "weapon-evolution-icons".startswith(tuple(only)):
         lift_from_icons(manifest)
+    if "lucky-toad".startswith(tuple(only)):
+        lift_prints(manifest)
     mpath.write_text(json.dumps(dict(sorted(manifest.items())), indent=1))
 
 

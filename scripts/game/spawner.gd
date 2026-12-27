@@ -9,6 +9,8 @@ var _debt := 0.0
 var _elites: Array = []
 var _minis: Array = []
 var _swarms: Array = []
+var _lucky_at := INF             ## when a lucky monster may show up, and which
+var _lucky_kind := "toad"
 var boss_out := false
 
 
@@ -18,6 +20,9 @@ func begin(chapter: int) -> void:
 	_elites = info.elites.duplicate()
 	_minis = info.mini.duplicate()
 	_swarms = [38.0, 66.0, 92.0, 118.0, 140.0]
+	_lucky_at = randf_range(Db.LUCKY.from, Db.LUCKY.to)
+	_lucky_kind = Db.LUCKY_KINDS.keys().pick_random()
+	Art.warm(lucky_pictures(_lucky_kind))
 	boss_out = false
 
 
@@ -41,6 +46,10 @@ func tick(dt: float) -> void:
 		spawn_elite(pick_kind(), edge_point())
 	if not _minis.is_empty() and game.time >= _minis[0][0]:
 		spawn_miniboss(_minis.pop_front()[1])
+	if game.time >= _lucky_at:
+		_lucky_at = INF
+		if randf() < lucky_chance():
+			spawn_lucky(_lucky_kind)
 	if game.time >= Db.BOSS_TIME:
 		boss_out = true
 		spawn_boss()
@@ -156,6 +165,41 @@ func spawn_elite(kind: String, at: Vector2) -> Enemy:
 		Affixes.apply(e, pool[i])
 	e.stand()      # the size may have changed
 	game.enter(e)
+	return e
+
+
+func lucky_chance() -> float:
+	return Db.LUCKY.chance * (1.0 + game.build.stat("luck"))
+
+
+## Everything one of them needs, apart from what is only seen in the menus.
+static func lucky_pictures(kind: String) -> Array:
+	var out := ["foes/lucky/" + kind, "pickups/crystal_" + kind]
+	for part: String in ["greet", "rest", "hurt", "leave", "down", "burst", "circle", "pillar", "smoke", "vortex", "jackpot", "ring", "remains", "soul", "charm", "print"]:
+		if Art.has("lucky/%s/%s" % [kind, part]):
+			out.append("lucky/%s/%s" % [kind, part])
+	return out
+
+
+## A lucky monster turns up in plain sight, a good run away from the hero.
+func spawn_lucky(kind: String) -> Enemy:
+	var data: Dictionary = Db.LUCKY_KINDS[kind]
+	var e := game.take_enemy()
+	e.setup(kind, data, Enemy.Rank.NORMAL, 1.0, "foes/lucky/" + kind)
+	var from := randf() * TAU
+	for i in 8:
+		e.position = game.arena.push_out(game.arena.clamp_inside(game.player.position + Vector2(310, 0).rotated(from + TAU * i / 8.0)), e.radius)
+		if e.position.distance_to(game.player.position) > 260.0:
+			break
+	e.max_hp = data.hp * _toughness()
+	e.hp = e.max_hp
+	e.left = Db.LUCKY.stay
+	e.state_time = 0.0
+	e.shot_cd = 0.0
+	e.lunge_dir = game.player.position.direction_to(e.position)
+	e.act("greet")
+	game.enter(e)
+	game.announce_lucky(e)
 	return e
 
 

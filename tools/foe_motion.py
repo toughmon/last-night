@@ -26,7 +26,9 @@ def limb(kind, name, z, pts, r, **o):
 
 
 def leg(name, z, phase, pts, r, **o):
-    """hip, knee, ankle, toe; the foot stays where it is put down."""
+    """hip, knee, ankle, toe; the foot stays where it is put down. For a picture
+    painted in full stride: `home` is where the ankle belongs under the body and
+    `tilt` turns the sole flat on the ground."""
     return limb("leg", name, z, pts, r, phase=phase, **o)
 
 
@@ -319,7 +321,7 @@ class Actor:
         """Source pixels travelled in one walking cycle."""
         g = self.g
         if g["sweep"] > 0:
-            return g["sweep"] * self.unit / g["duty"]
+            return g["sweep"] * self.unit / g["duty"] * g.get("leap", 1.0)    # leap: ground covered in the air
         return self.rig.get("stride", 0.85) * self.tall
 
     # --------------------------------------------------------------- the walk
@@ -462,6 +464,11 @@ class Actor:
         def foot(l):
             step, tilt = self._step(t + l["phase"])
             step, tilt = step * still * l.get("sweep", 1.0), tilt * still
+            if "home" in l:
+                step = step + np.array(l["home"], float) - np.array(l["pts"][2])
+            if "tilt" in l:
+                q = (t + l["phase"]) % 1.0
+                tilt += l["tilt"] * (1.0 if q < g["duty"] else 1.0 - 0.7 * math.sin(math.pi * (q - g["duty"]) / (1 - g["duty"])))
             if g["sweep"] == 0:
                 step = np.array([dx * 0.7, dy]) + np.array([0.05 * u * tau(t + l["phase"]), 0.03 * u * tau(t + l["phase"] + 0.3)])
             hop = rig.get("spring", 0.0)

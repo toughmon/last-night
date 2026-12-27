@@ -88,7 +88,6 @@ def fx():
     S["roar_boss"] = verb(mix((0, growl(46, 1.8, 24)), (.05, growl(69, 1.6, 31) * .5), (0, sweep(60, 34, 1.7) * env(n(1.7), .1, .7) * .8)), 1.8, .5)
     S["gem"] = mix((0, np.sin(2 * np.pi * 1318 * t_(.14)) * env(n(.14), .001, .035)), (.03, np.sin(2 * np.pi * 1976 * t_(.16)) * env(n(.16), .001, .04) * .6))
     whoosh = lambda d, lo, hi, p=.5: filt(noise(d), "bandpass", (lo, hi)) * np.sin(np.pi * np.linspace(0, 1, n(d)) ** p) ** 2
-    S["swing"] = whoosh(.2, 500, 2600, .7)
     S["fireball"] = mix((0, whoosh(.2, 500, 2600, .7) * .7), (0, sweep(260, 85, .32) * env(n(.32), .008, .09) * .8))
     S["swing_heavy"] = mix((0, whoosh(.34, 220, 1500, .7) * 1.3), (.1, sweep(130, 50, .25) * env(n(.25), .02, .08) * .6))
     S["throw"] = whoosh(.16, 700, 2400)
@@ -133,6 +132,12 @@ def fx():
     S["zap"] = verb(mix((0, crack(.12)), (0, filt(buzz, "bandpass", (900, 6500)) * env(n(.26), .001, .07) * .8), (0, sweep(2600, 300, .12) * env(n(.12), .001, .03) * .4)), .4, .22, 6000)
     S["shard"] = mix((0, whoosh(.16, 1800, 6800, .5) * .7), *[(o * .6, x * .5) for o, x in ting[3:9]])
     S["meteor"] = mix((0, sweep(900, 170, .6, 1.3) * np.linspace(.1, 1, n(.6)) ** 2 * .35), (0, filt(noise(.62), "bandpass", (180, 1500)) * np.linspace(0, 1, n(.62)) ** 2.2))
+    # new sounds go last: the noise of all others depends on their order
+    S["swing"] = whoosh(.2, 500, 2600, .7)
+    # the lucky monsters: a quick jingle when one shows up, a shower of coins when it is caught
+    clink = lambda f, k: mix((0, bell_tone(f, .22, 1.2)), (0, bell_tone(f * 1.51, .16) * .5)) * k
+    S["lucky"] = verb(mix((0, chime([784, 1175, 1568], .09, .8)), *[(.30 + i * .055, clink(rng.uniform(2100, 3300), rng.uniform(.18, .34))) for i in range(7)]), .9, .35, 7000)
+    S["jackpot"] = verb(mix((0, chime([523, 659, 784, 1047, 1319], .06, 1.1)), *[(.05 + 1.1 * rng.uniform(0, 1) ** 1.5, clink(rng.uniform(1700, 3600), rng.uniform(.14, .40))) for _ in range(30)]), 1.1, .3, 7500)
     return S
 
 

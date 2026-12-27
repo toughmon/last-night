@@ -30,7 +30,8 @@ func drop(id: String, at: Vector2) -> void:
 	_put(id, at, 0)
 
 
-func coin(at: Vector2, worth: int) -> void:
+## `from`: thrown out of there, in an arc.
+func coin(at: Vector2, worth: int, from := Vector2.INF) -> void:
 	if _coins >= MAX_COINS:
 		for p: Dictionary in _live:
 			if p.gold > 0 and not p.pull:
@@ -38,6 +39,9 @@ func coin(at: Vector2, worth: int) -> void:
 				return
 	_coins += 1
 	_put("coins", at, 0, worth)
+	if from != Vector2.INF:
+		_live[-1].from = from
+		_live[-1].node.position = from
 
 
 func _put(id: String, at: Vector2, xp: int, worth := 0) -> void:
@@ -49,7 +53,7 @@ func _put(id: String, at: Vector2, xp: int, worth := 0) -> void:
 	if id == "coins":
 		s.modulate = Color(1.45, 1.3, 0.95)      # old gold drowns on warm floors
 	add_child(s)
-	_live.append({id = id, node = s, xp = xp, gold = worth, base = at, size = s.scale, t = randf() * 6.0, born = 0.0, pull = false, speed = 0.0, chest = id.begins_with("chest")})
+	_live.append({id = id, node = s, xp = xp, gold = worth, base = at, size = s.scale, t = randf() * 6.0, born = 0.0, pull = false, speed = 0.0, chest = id.begins_with("chest"), from = Vector2.INF})
 
 
 func vacuum() -> void:
@@ -74,11 +78,18 @@ func tick(dt: float) -> void:
 			if p.base.distance_squared_to(at) < 500.0:
 				_take(i)
 			continue
+		if p.from != Vector2.INF:
+			var k: float = p.born / 0.45
+			s.position = p.from.lerp(p.base, k) - Vector2(0, sin(k * PI) * 64.0)
+			s.scale = p.size * (0.6 + 0.4 * k)
+			if k >= 1.0:
+				p.from = Vector2.INF
+			continue
 		var d2: float = p.base.distance_squared_to(at)
 		if p.born > 0.25 and (d2 < reach2 if not p.chest else d2 < 3600.0):
 			p.pull = true
 			p.speed = -260.0 if p.xp > 0 else 200.0   # a small hop away first
-		var pop := minf(1.0, p.born * 5.0)
+		var pop := minf(1.0, p.born * 5.0)      # at once for what was thrown
 		s.position = p.base - Vector2(0, sin(p.t * 3.0) * 3.0 + sin(pop * PI) * 26.0)
 		s.scale = p.size * (0.4 + 0.6 * pop)
 

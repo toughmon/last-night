@@ -26,13 +26,14 @@ Godot 4.7.2에서 `project.godot`을 열고 F5. 명령줄에서는 `godot --path
 | `tools/slice_sheets.py` | 시트 → 투명 PNG + `manifest.json` |
 | `tools/rig_hero.py` | 주인공 그림을 상체·허벅지·정강이·발·철퇴로 분리 → `assets/sprites/hero/rig` |
 | `tools/make_spells.py` | 화염구·번개·서리·유성의 그림과 아이콘 → `assets/sprites/spells`, `icons` |
-| `tools/animate_foes.py` | 몬스터·엘리트·보스 그림을 관절로 나눠 걷기·공격·쓰러짐 프레임으로 굽는다 → `assets/sprites/foes`. 관절 좌표는 이 파일과 `giants.py`, 움직임 계산은 `foe_motion.py` |
-| `tools/make_audio.py` | 효과음 44종과 BGM 7곡 합성 |
+| `tools/animate_foes.py` | 몬스터·엘리트·보스·럭키 몬스터 그림을 관절로 나눠 걷기·공격·쓰러짐 프레임으로 굽는다 → `assets/sprites/foes`. 관절 좌표는 이 파일과 `giants.py`, 움직임 계산은 `foe_motion.py` |
+| `tools/make_audio.py` | 효과음 46종과 BGM 7곡 합성 |
 
 ## 재화와 영구 강화
 
 - **금화**: 적·상자·보스가 떨어뜨리고, 주워야 들어온다. 타이틀이나 결과 화면의 **능력 강화**에서 능력치 12종을 영구히 올린다.
 - **영혼석**: 처치·사망·클리어 보상. 스킨 뽑기에만 쓴다.
+- **럭키 몬스터**: 챕터마다 10% 확률로 행운 두꺼비·무덤 하이에나·교활한 족제비 중 하나가 나타나 12초 동안 도망 다닌다. 맞으면 금화를 흘리고, 잡으면 금화 20개와 수정(레벨 1 상승)을 남긴다. 확률과 보상은 `db.gd`의 `LUCKY`, 종류별 체력·속도는 `LUCKY_KINDS`에서 고친다. 행운이 오르면 더 자주 나온다. 달리기는 `foes/lucky`, 나머지 자세와 효과는 `sprites/lucky`의 그림을 쓴다.
 - 금화 양은 `db.gd`의 `GOLD`, 강화 수치와 값은 `UPGRADES`·`UPGRADE_GROWTH`에서 고친다.
 - 봇에 `--upgrades=5`를 붙이면 모든 강화를 5단계까지 산 상태로 플레이한다.
 
@@ -52,11 +53,14 @@ godot --headless --path . --import
 디버그 실행에서만 동작한다. `--profile`은 실제 저장 파일을 건드리지 않으려고 반드시 필요하다.
 
 ```
-# 규칙 테스트 (그룹: gacha, build, save, content, input, flow, hero, upgrade, foes)
+# 규칙 테스트 (그룹: gacha, build, save, content, input, flow, hero, upgrade, foes, lucky)
 godot --headless --path . -- --test=all --profile=C:/tmp/test.json
 
 # 봇이 한 판을 빠르게 플레이하고 15초마다 상태를 출력
 godot --headless --fixed-fps 60 --path . -- --autoplay --steps=60 --seed=1 --until=1500 --profile=C:/tmp/bot.json
+
+# 챕터마다 40초에 럭키 몬스터를 꼭 나오게 하고, 잡았는지 출력 (--kind=toad|hyena|weasel 로 종류 고정, --shy 로 안 잡히게)
+godot --headless --fixed-fps 60 --path . -- --autoplay --steps=60 --lucky=40 --until=300 --profile=C:/tmp/bot.json
 
 # 챕터 5를 무적으로 보면서 20초마다 스크린샷 (폴더는 미리 만들어 둘 것)
 godot --path . -- --autoplay --chapter=5 --god --shots=C:/tmp/shots --profile=C:/tmp/bot.json
@@ -64,7 +68,7 @@ godot --path . -- --autoplay --chapter=5 --god --shots=C:/tmp/shots --profile=C:
 # 주인공의 걷기·공격 동작을 프레임별로 펼친 그림 한 장
 godot --path . -- --hero=C:/tmp/hero.png --skins=default,rose --show=side,front,strike,run --profile=C:/tmp/bot.json
 
-# 적의 걷기·공격·쓰러짐을 펼친 그림 한 장 (ch1~ch5, elite, mini, boss 또는 몬스터 이름)
+# 적의 걷기·공격·쓰러짐을 펼친 그림 한 장 (ch1~ch5, elite, mini, boss, lucky 또는 몬스터 이름)
 godot --path . --resolution 1680x1200 -- --foes=C:/tmp/foes.png --kinds=ch1 --profile=C:/tmp/bot.json
 ```
 

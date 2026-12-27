@@ -154,6 +154,9 @@ LEGS["eclipse"]["side"] = {
 
 # Pictures used whole (the painted slash runs across the legs, or the hero is
 # down): only the painted ground shadow is taken off.  value: first row to scrub
+# The game wants everything to look right. Turned round are the standing pictures
+# of the six skins, whose bodies point left, and these painted strikes:
+STRIKES_LEFT = {"hero/skins/flooded_attack", "hero/skins/frost_attack", "hero/skins/raven_attack"}
 WHOLE = {
     "hero/default/hit": 262, "hero/eclipse/hit": 256, "hero/eclipse/swing": 278, "hero/eclipse/ultimate": 312,
     "hero/skins/ash_attack": 270, "hero/skins/flooded_attack": 322, "hero/skins/frost_attack": 262, "hero/skins/raven_attack": 312,
@@ -165,7 +168,7 @@ def read(key):
     return im.astype(np.float32)
 
 
-def write(key, im, anchor, manifest, pad=0, **extra):
+def write(key, im, anchor, manifest, pad=0, turned=False, **extra):
     if pad:
         im = cv2.copyMakeBorder(im, 0, 0, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
         anchor = (anchor[0] + pad, anchor[1])
@@ -175,6 +178,9 @@ def write(key, im, anchor, manifest, pad=0, **extra):
     if pad:
         x0, x1 = max(0, x0 - pad), min(im.shape[1], x1 + pad)
     im = im[y0:y1, x0:x1]
+    if turned:
+        im = im[:, ::-1].copy()
+        anchor = (x0 + x1 - 1 - anchor[0], anchor[1])
     # carry colour into the clear pixels so scaling does not draw dark seams
     m = (im[..., 3] > 6).astype(np.uint8)
     solid = im[..., :3].clip(0, 255).astype(np.uint8)
@@ -223,9 +229,10 @@ def torso(skin, view, cfg, manifest):
         polys.append([(-5, cfg["floor"]), (w + 5, cfg["floor"]), (w + 5, h + 5), (-5, h + 5)])
     gone = fill(im.shape, polys)
     body = im.copy()
-    if view == "front" and skin in MACES:
+    turned = view == "front" and skin in MACES
+    if turned:
         outline, hand, (cx, cy) = MACES[skin]
-        write(f"{skin}/mace", part(im, outline), hand, manifest, at=[hand[0] - cfg["hip"][0], hand[1] - cfg["hip"][1]])
+        write(f"{skin}/mace", part(im, outline), hand, manifest, turned=True, at=[cfg["hip"][0] - hand[0], hand[1] - cfg["hip"][1]])
         hole = cv2.dilate(fill(im.shape, [outline]), np.ones((5, 5), np.uint8))
         hole[:hand[1] + 6] = 0      # the fist stays closed around the grip
         gone = np.maximum(gone, np.maximum(hole, fill(im.shape, [[(-5, cy), (cx, cy), (cx, h + 5), (-5, h + 5)]])))
@@ -238,14 +245,14 @@ def torso(skin, view, cfg, manifest):
     for i in range(1, n):
         if stats[i][4] < 260 and near[lab == i].any():
             body[..., 3][lab == i] = 0
-    write(f"{skin}/torso_{view}", body, cfg["hip"], manifest, pad=8, **({"gap": cfg["gap"]} if "gap" in cfg else {}))
+    write(f"{skin}/torso_{view}", body, cfg["hip"], manifest, pad=8, turned=turned, **({"gap": cfg["gap"]} if "gap" in cfg else {}))
     shade = np.zeros_like(im)
     dark = np.percentile(im[im[..., 3] > 200][:, :3], 24, axis=0) * 0.62
     rng = np.random.default_rng(5)
     streak = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), sigmaX=1.6, sigmaY=14)
     shade[..., :3] = (dark * 0.9 + 6)[None, None] * (1 + 1.6 * streak[..., None]).clip(0.6, 1.7)
     shade[..., 3] = fill(im.shape, [cfg["shade"]], 2.2) * 255
-    write(f"{skin}/shade_{view}", shade, cfg["hip"], manifest)
+    write(f"{skin}/shade_{view}", shade, cfg["hip"], manifest, turned=turned)
 
 
 def whole(key, top, manifest):
@@ -253,7 +260,7 @@ def whole(key, top, manifest):
     parts = key.split("/")
     name = "/".join(parts[1:]) if parts[1] != "skins" else parts[2].replace("_", "/")
     skin, pose = name.split("/")
-    write(f"{skin}/whole_{pose}", scrub(read(key), top), a, manifest)
+    write(f"{skin}/whole_{pose}", scrub(read(key), top), a, manifest, turned=key in STRIKES_LEFT)
 
 
 def limb(im, start, end, r0, r1, tone):

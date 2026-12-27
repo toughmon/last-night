@@ -48,6 +48,7 @@ var lunge_dir := Vector2.ZERO
 var shot_cd := 0.0
 var affix_cd := 0.0
 var touch_cd := 0.0
+var left := 0.0          ## seconds until a fleeing creature is gone for good
 
 var _flash := 0.0
 var _shown_flash := -1.0
@@ -64,6 +65,9 @@ var _cycle := 0.0                ## place in the walk, 0..1
 var _swing := -1.0               ## time into the blow, below zero: none
 var _hold := 0.0                 ## how much longer the arm stays back
 var _flinch := 0.0
+var _vanished := false           ## it got away: fades without falling
+var _struck := 0.0               ## how much longer a lucky monster looks hurt
+var _track := 0.0                ## ground covered since its last footprint
 var _tint := Color(1, 1, 1, 0)
 
 
@@ -107,6 +111,9 @@ func setup(id: String, data: Dictionary, new_rank: Rank, scale_mul: float, key: 
 	_swing = -1.0
 	_hold = 0.0
 	_flinch = 0.0
+	_vanished = false
+	_struck = 0.0
+	_track = 0.0
 	_tint = Color(1, 1, 1, 0)
 	set_instance_shader_parameter(&"tint", _tint)
 	set_instance_shader_parameter(&"dissolve", 0.0)
@@ -224,7 +231,7 @@ func tick(dt: float, game: Game) -> void:
 
 
 func _touch(game: Game) -> void:
-	if touch_cd > 0.0 or frozen or stun > 0.0:
+	if touch_cd > 0.0 or frozen or stun > 0.0 or damage <= 0.0:
 		return
 	var reach := radius + game.player.radius
 	if position.distance_squared_to(game.player.position) < reach * reach:
@@ -292,10 +299,80 @@ func _think(dt: float, game: Game) -> Vector2:
 			if seen and dist < 460.0:
 				return dir * speed * 0.12
 			return dir * speed
+		"flee":
+			return _flee(dt, game, dir, dist)
 	set_face(dir.x)
 	if dist < 95.0:
 		swing()
 	return dir * speed
+
+
+## A painted pose of a lucky monster; an unknown one falls back on the run.
+func act(pose: String) -> void:
+	var key := "lucky/%s/%s" % [kind, pose]
+	show_pose(key if Art.has(key) else walk_key)
+
+
+func startle() -> void:
+	_struck = 0.35
+
+
+## Shows itself, then runs in spurts and catches its breath in between, and stops
+## once more to make its exit. It keeps to the edge of the view instead of leaving
+## it, and looks ahead so as not to run into a corner.
+func _flee(dt: float, game: Game, dir: Vector2, dist: float) -> Vector2:
+	left -= dt
+	if left <= 0.0:
+		game.on_lucky_gone(self)
+		return Vector2.ZERO
+	position = game.arena.clamp_inside(position)
+	_struck -= dt
+	if age < Db.LUCKY.greet:
+		state_time = 0.0
+		act("hurt" if _struck > 0.0 else "greet")
+		set_face(dir.x)
+		return Vector2.ZERO
+	if left < Db.LUCKY.leave:
+		if lunging != 2:
+			lunging = 2
+			game.on_lucky_leaving(self)
+		act("hurt" if _struck > 0.0 else "leave")
+		return Vector2.ZERO
+	if state_time > (info.run if lunging == 0 else info.rest):
+		lunging = 1 - lunging
+		state_time = 0.0
+	if _struck > 0.0:
+		act("hurt")
+	elif lunging == 1:
+		act("rest")
+	else:
+		show_pose(walk_key)
+	if lunging == 1:
+		set_face(dir.x)
+		return Vector2.ZERO
+	_track += speed * dt
+	if _track > info.trail:
+		_track = 0.0
+		phase = -phase
+		game.fx.burst("", position + lunge_dir.orthogonal() * 8.0 * signf(phase) + Vector2(0, radius * 0.5), 0.5, Color(1, 1, 1, 0.6), 2.4,
+			{key = "lucky/%s/print" % kind, floor = true, grow = 0.0, rot = lunge_dir.angle()})
+	shot_cd -= dt
+	if shot_cd <= 0.0:
+		shot_cd = 0.15
+		var best := -INF
+		var pick := -dir
+		for i in 16:
+			var way := Vector2.from_angle(TAU * i / 16.0)
+			var at := position + way * 150.0
+			var gain := clampf((at.distance_to(game.player.position) - dist) / 150.0, -1.0, 1.0)
+			var score := way.dot(lunge_dir) * 0.5 + gain * (1.6 if dist < 290.0 else (0.3 if dist < 400.0 else -1.2))
+			score -= at.distance_to(game.arena.clamp_inside(at)) * 0.03 + at.distance_to(game.arena.push_out(at, radius)) * 0.02
+			if score > best:
+				best = score
+				pick = way
+		lunge_dir = pick
+	set_face(lunge_dir.x)
+	return lunge_dir * speed
 
 
 func _animate(dt: float, moved: float) -> void:
@@ -311,6 +388,12 @@ func _animate(dt: float, moved: float) -> void:
 		rotation = brain.lean
 		if _strip.is_empty():
 			set_instance_shader_parameter(&"cloth", Vector2(age * 4.2, 3.4))
+	elif ai == "flee" and _strip.is_empty():
+		# a painted pose: it bounces with glee, and trembles when hurt or in haste
+		var beat := sin(age * (30.0 if _struck > 0.0 or lunging == 2 else 11.0))
+		sy = 1.0 + beat * 0.03
+		sx = 1.0 - beat * 0.022
+		rotation = beat * 0.02
 	elif _flinch > 0.0:
 		# struck: thrown back over the heels
 		rotation = clampf(knock.x * 0.0011, -0.24, 0.24) * _flinch
@@ -358,15 +441,30 @@ func start_dying(linger := 0.45) -> void:
 	set_meta(&"linger", linger)
 
 
+## A lucky monster is caught: it lies there, and then there is only gold.
+func give_up() -> void:
+	start_dying(1.6)
+	act("down")
+
+
+## It got away.
+func vanish() -> void:
+	start_dying(0.4)
+	act("leave")
+	_vanished = true
+
+
 ## Returns false once the corpse is gone.
 func tick_dying(dt: float) -> bool:
 	_dying -= dt
 	var k := 1.0 - _dying / float(get_meta(&"linger"))
 	var falls := int(_strip.get("fall", 0))
-	if falls > 0:
+	if falls > 0 and not _vanished:
 		# collapse first, then turn to ash
 		frame = int(_strip.walk) + int(_strip.hit) + mini(int(k * 1.7 * falls), falls - 1)
 		k = maxf(0.0, k - 0.35) / 0.65
+	elif ai == "flee" and not _vanished:
+		k = maxf(0.0, k - 0.6) / 0.4
 	set_instance_shader_parameter(&"dissolve", clampf(k, 0.0, 1.0))
 	position += knock * dt
 	knock *= exp(-dt * 8.0)

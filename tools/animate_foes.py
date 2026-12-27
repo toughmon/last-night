@@ -23,6 +23,7 @@ COLS = 5
 GAP = 4          # keeps mipmaps of neighbouring frames apart
 SCALE = 0.66     # frames are drawn this much smaller than the source pictures
 ELITE_SCALE = 0.62
+LUCKY_SCALE = 0.72
 GIANT_SCALE = 0.78
 # cycles per second that go on even when the creature stands still
 BEAT = dict(fly=1.7, glide=0.8, slither=1.1, ooze=0.9)
@@ -286,6 +287,45 @@ ELITES = {
 }
 
 
+# The lucky monsters only ever run; what else they do is painted (sprites/lucky).
+FOES.update({
+    "lucky/toad": dict(gait="walk", acts=("walk",), tune=dict(duty=0.46, sweep=1.0, lift=0.42, bob=0.17, rock=5.0, twist=4.0, leap=1.25), spine=[(160, 205), (168, 140)],
+        body=[(166, 182, 168, 158, 46), (122, 160, 150, 160, 22)], limbs=[
+            tail("cape", -4, [(112, 128), (68, 142), (16, 146)], [34, 40], amp=7, extra=[(1, 60, 112, 22, 116, 12)], shy=0.25),
+            tail("hem", -4, [(206, 168), (226, 184), (246, 196)], [13, 11], amp=9, extra=[(0, 204, 128, 222, 136, 7)]),
+            leg("lf", -2, 0.5, [(196, 196), (212, 206), (204, 226), (232, 212)], [20, 16, 13], home=(186, 230), tilt=28, knee=1),
+            leg("ln", 1, 0.0, [(130, 200), (114, 214), (98, 228), (90, 240)], [22, 18, 13], home=(136, 230)),
+            arm("af", -1, 0.0, [(208, 146), (226, 156), (242, 166)], [17, 13], amp=20),
+            hang("bag", 2, [(132, 162), (133, 194)], [16], amp=9, extra=[(0, 105, 168, 106, 184, 13)]),
+            neck("head", 3, [(172, 134), (168, 88)], [50], amp=3.5, beat=2, extra=[(0, 118, 98, 150, 60, 26), (0, 206, 90, 214, 118, 20), (0, 172, 140, 182, 156, 9)]),
+            tail("clover", 4, [(154, 42), (150, 26), (146, 12)], [7, 19], amp=11, on="head"),
+            arm("an", 4, 0.5, [(118, 134), (96, 134), (78, 140)], [18, 17], amp=15, extra=[(1, 82, 150, 86, 156, 5)]),
+            hang("lamp", 5, [(76, 152), (62, 204)], [23], amp=15, on="an"),
+        ]),
+    "lucky/weasel": dict(gait="walk", acts=("walk",), tune=dict(duty=0.42, sweep=1.05, lift=0.34, bob=0.085, rock=2.5, twist=4.0, leap=1.2), spine=[(98, 142), (124, 78)],
+        body=[(98, 116, 124, 76, 25), (92, 132, 112, 128, 18), (100, 42, 112, 74, 15)], limbs=[
+            tail("tail", -4, [(42, 126), (20, 108), (22, 84), (50, 62), (54, 42), (30, 36)], [7, 7, 8, 7, 6], amp=5),
+            leg("lf", -2, 0.5, [(108, 142), (130, 158), (125, 196), (152, 190)], [17, 11, 9], home=(96, 196), tilt=22),
+            leg("ln", -1, 0.0, [(90, 144), (58, 174), (24, 192), (20, 203)], [19, 9, 10], home=(90, 192), extra=[(1, 52, 170, 36, 163, 10), (1, 36, 163, 24, 190, 10)]),
+            tail("coat", 1, [(78, 114), (40, 130), (8, 150)], [15, 17], amp=8, extra=[(0, 90, 158, 104, 150, 9), (1, 32, 108, 50, 114, 5)]),
+            hang("pot", 2, [(134, 116), (134, 142)], [18], amp=9, extra=[(0, 148, 104, 156, 124, 11)]),
+            neck("head", 3, [(134, 84), (146, 62), (176, 72)], [15, 18], amp=3, beat=2, extra=[(1, 134, 44, 184, 50, 9), (1, 164, 6, 166, 36, 20), (0, 136, 92, 140, 106, 9), (1, 158, 78, 156, 112, 4)]),
+            arm("an", 4, 0.5, [(116, 70), (76, 84), (64, 118), (62, 148)], [16, 14, 16], amp=8, extra=[(2, 62, 128, 75, 146, 8), (2, 60, 130, 63, 156, 8)]),
+        ]),
+    "lucky/hyena": dict(gait="gallop", acts=("walk",), tune=dict(leap=1.15), spine=[(70, 95), (170, 80)], erase=[[(130, 184), (133, 187), (134, 192), (143, 193), (143, 201), (118, 201), (118, 189), (130, 189)]],
+        body=[(76, 82, 172, 62, 40), (150, 26, 196, 34, 26), (110, 90, 170, 100, 24)], limbs=[
+            tail("tail", -3, [(40, 92), (38, 122), (8, 128)], [9, 12], amp=9),
+            hang("bell", -4, [(22, 138), (18, 154)], [15], amp=20, on="tail"),
+            leg("hf", -2, 0.12, [(98, 112), (92, 152), (106, 178), (124, 184)], [17, 11, 10]),
+            leg("ff", -1, 0.58, [(188, 118), (206, 143), (220, 168), (230, 188)], [17, 12, 13]),
+            leg("hn", 1, 0.0, [(66, 98), (62, 138), (40, 154), (38, 190)], [26, 14, 15]),
+            neck("head", 2, [(190, 62), (222, 74), (258, 88)], [40, 30], amp=4, extra=[(0, 200, 100, 206, 134, 9)]),
+            hang("keys", 4, [(187, 96), (188, 136)], [9], amp=12),
+            leg("fn", 3, 0.46, [(156, 88), (138, 120), (164, 162), (140, 188)], [26, 15, 14], home=(158, 166), tilt=-52),
+        ]),
+})
+
+
 def stretched(rig, by):
     sx, sy, dx, dy = by
     k = (sx + sy) / 2
@@ -312,7 +352,7 @@ def source(name):
         return stretched(FOES["ch1/" + kind], ELITES[kind]), "elites/" + kind, ELITE_SCALE
     if name in GIANTS:
         return GIANTS[name], GIANTS[name]["src"], GIANT_SCALE
-    return FOES[name], FOES[name].get("src", "enemies/" + name), SCALE
+    return FOES[name], FOES[name].get("src", "enemies/" + name), LUCKY_SCALE if name.startswith("lucky/") else SCALE
 
 
 def job(name):
