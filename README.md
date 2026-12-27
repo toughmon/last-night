@@ -18,14 +18,15 @@ Godot 4.7.2에서 `project.godot`을 열고 F5. 명령줄에서는 `godot --path
 | 위치 | 내용 |
 | --- | --- |
 | `scripts/autoload/db.gd` | **모든 수치와 문구.** 무기·유물·몬스터·보스·챕터·뽑기 확률·금화와 영구 강화. 밸런스는 여기만 고치면 된다 |
-| `scripts/game/` | 전투. `game.gd`가 `tick(dt)`로 전체를 굴린다. 무기는 `arsenal.gd`, 보스 패턴은 `boss_brain.gd` |
+| `scripts/game/` | 전투. `game.gd`가 `tick(dt)`로 전체를 굴린다. 무기는 `arsenal.gd`, 보스 패턴은 `boss_brain.gd`, 예고 모양대로 솟는 번개·불·얼음은 `eruptions.gd` |
 | `scripts/ui/` | HUD와 메뉴 화면 |
 | `scripts/autoload/` | `save.gd` 저장·뽑기, `sfx.gd` 소리, `art.gd` 그림 로더 |
 | `scripts/debug/` | 자동 플레이 봇, 규칙 테스트, 화면 순회 |
 | `art_source/sheets/` | 원본 에셋 시트 (Godot은 무시) |
 | `tools/slice_sheets.py` | 시트 → 투명 PNG + `manifest.json` |
 | `tools/rig_hero.py` | 주인공 그림을 상체·허벅지·정강이·발·철퇴로 분리 → `assets/sprites/hero/rig` |
-| `tools/make_spells.py` | 화염구·번개·서리·유성의 그림과 아이콘 → `assets/sprites/spells`, `icons` |
+| `tools/make_spells.py` | 화염구·번개·서리·유성의 그림과 아이콘, 보스의 불길과 가시 → `assets/sprites/spells`, `icons` |
+| `tools/make_whip.py` | 가시 채찍 그림을 곧게 편 띠와 장미 꽃잎 → `weapons/whip_lash`, `effects/petal_*` |
 | `tools/animate_foes.py` | 몬스터·엘리트·보스·럭키 몬스터 그림을 관절로 나눠 걷기·공격·쓰러짐 프레임으로 굽는다 → `assets/sprites/foes`. 관절 좌표는 이 파일과 `giants.py`, 움직임 계산은 `foe_motion.py` |
 | `tools/make_audio.py` | 효과음 46종과 BGM 7곡 합성 |
 
@@ -41,8 +42,9 @@ Godot 4.7.2에서 `project.godot`을 열고 F5. 명령줄에서는 `godot --path
 
 ```
 python tools/slice_sheets.py [--only hero,boss]
-python tools/rig_hero.py                       # 시트를 다시 자른 뒤에는 이 셋을 순서대로 꼭 실행
+python tools/rig_hero.py                       # 시트를 다시 자른 뒤에는 이 넷을 순서대로 꼭 실행
 python tools/make_spells.py
+python tools/make_whip.py
 python tools/animate_foes.py [--only ch1/ash_wolf,boss/] [--workers 4]
 python tools/make_audio.py [bgm_ch1 fx ...]
 godot --headless --path . --import
@@ -53,7 +55,7 @@ godot --headless --path . --import
 디버그 실행에서만 동작한다. `--profile`은 실제 저장 파일을 건드리지 않으려고 반드시 필요하다.
 
 ```
-# 규칙 테스트 (그룹: gacha, build, save, content, input, flow, hero, upgrade, foes, lucky)
+# 규칙 테스트 (그룹: gacha, build, save, content, input, flow, hero, upgrade, foes, lucky, blows, dodge, whip)
 godot --headless --path . -- --test=all --profile=C:/tmp/test.json
 
 # 봇이 한 판을 빠르게 플레이하고 15초마다 상태를 출력
@@ -70,6 +72,15 @@ godot --path . -- --hero=C:/tmp/hero.png --skins=default,rose --show=side,front,
 
 # 적의 걷기·공격·쓰러짐을 펼친 그림 한 장 (ch1~ch5, elite, mini, boss, lucky 또는 몬스터 이름)
 godot --path . --resolution 1680x1200 -- --foes=C:/tmp/foes.png --kinds=ch1 --profile=C:/tmp/bot.json
+
+# 보스 공격을 0.12초마다 찍은 그림 (--boss=1~5 또는 중간보스 이름, --awake 로 각성 뒤, 폴더는 미리 만들어 둘 것)
+godot --path . -- --blows=C:/tmp/blows --boss=2 --moves=breath,meteors --awake --profile=C:/tmp/bot.json
+
+# 무기 하나를 레벨별로 찍은 그림
+godot --path . -- --blows=C:/tmp/blows --weapon=whip --moves=1,4,7 --every=0.034 --for=0.6 --profile=C:/tmp/bot.json
+
+# 예고를 보고 0.3초·0.45초 뒤에 움직이는 사람이 보스 공격을 얼마나 맞는지 측정
+godot --headless --path . -- --dodge=1 --awake --rounds=30 --profile=C:/tmp/bot.json
 ```
 
 ## 내보내기

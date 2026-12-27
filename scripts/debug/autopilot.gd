@@ -152,8 +152,8 @@ func _danger(at: Vector2, ahead: float, near: Array) -> float:
 			if gap < (46.0 if b.vel != Vector2.ZERO else 80.0):
 				sum += 5.0
 	for g: Dictionary in game.telegraphs._live:
-		if not g.fired and g.damage > 0.0 and game.telegraphs.covers(g.shape, g.node, at):
-			sum += 7.0 if g.delay - g.t < ahead + 0.5 else 2.0
+		if g.damage > 0.0 and (not g.fired or g.t < g.opts.get("hold", 0.0)) and game.telegraphs.covers(g.shape, g.node, at):
+			sum += 7.0 if g.fired or g.delay - g.t < ahead + 0.5 else 2.0
 	for z: Dictionary in game.zones._live:
 		if z.hostile and at.distance_to(z.node.position) < z.r + 12.0:
 			sum += 5.0

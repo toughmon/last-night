@@ -4,6 +4,8 @@ extends Node2D
 ## pooled; the cap keeps heavy fights readable as well as cheap.
 
 const CAP := 170
+## Head and foot of the painted bolts, in pixels.
+const BOLTS := {storm_bolt = [Vector2(221, 18), Vector2(94, 380)], lightning = [Vector2(155, 16), Vector2(53, 306)]}
 const ARC := 0.24                ## seconds a chain of lightning is seen
 
 var game: Game
@@ -12,7 +14,6 @@ var _pool: Array = []
 var _live: Array = []
 var _add := CanvasItemMaterial.new()
 var _numbers: Array = []
-var _lashes: Array = []
 var _arcs: Array = []
 var _font: Font = preload("res://assets/fonts/NanumMyeongjo-ExtraBold.ttf")
 
@@ -53,16 +54,24 @@ func lightning(at: Vector2, size: float, color: Color) -> void:
 	Sfx.play("thunder", at)
 
 
-## A thorn whip crack from `from` along `dir`.
-func lash(from: Vector2, dir: Vector2, length: float, width: float, color: Color) -> void:
-	_lashes.append({from = from, dir = dir, len = length, w = width, t = 0.0, color = color, bend = randf_range(-1, 1)})
+## A painted bolt laid flat from one point to another.
+func bolt(from: Vector2, to: Vector2, life: float) -> void:
+	var way := to - from
+	# stretched over a long way, the thick one would spill over its mark
+	var id := "storm_bolt" if way.length() < 430.0 and randf() < 0.5 else "lightning"
+	var ends: Array = BOLTS[id]
+	var drawn: Vector2 = ends[1] - ends[0]
+	var size := way.length() / drawn.length()
+	var turn := way.angle() - drawn.angle()
+	var middle: Vector2 = (ends[0] + ends[1]) * 0.5 - Vector2(Art.tex("effects/" + id).get_size()) * 0.5
+	burst(id, (from + to) * 0.5 - middle.rotated(turn) * size, size, Color(1.15, 1.1, 1.2), life, {grow = 0.0, rot = turn, must = true, hold = 0.45})
 
 
 ## Lightning that leaps from one point to another.
-func arc(from: Vector2, to: Vector2, strength := 1.0) -> void:
-	if _arcs.size() < 60:
-		_arcs.append({from = from, to = to, t = 0.0, k = strength, seed = randi()})
-	burst("holy_light", to, 0.17 * strength, Color(0.5, 0.72, 1.0, 0.75), 0.2, {add = true, grow = 0.3})
+func arc(from: Vector2, to: Vector2, strength := 1.0, hue := Color(0.36, 0.60, 0.95), life := ARC) -> void:
+	if _arcs.size() < 110:
+		_arcs.append({from = from, to = to, t = 0.0, k = strength, seed = randi(), hue = hue, life = life})
+	burst("holy_light", to, 0.17 * strength, Color(hue.lightened(0.25), 0.75), 0.2, {add = true, grow = 0.3})
 
 
 func number(at: Vector2, amount: float, crit: bool, color := Color(0.96, 0.92, 0.84)) -> void:
@@ -97,20 +106,14 @@ func tick(dt: float) -> void:
 		_numbers[i].t += dt
 		if _numbers[i].t > 0.6:
 			_numbers.remove_at(i)
-	for i in range(_lashes.size() - 1, -1, -1):
-		_lashes[i].t += dt
-		if _lashes[i].t > 0.26:
-			_lashes.remove_at(i)
 	for i in range(_arcs.size() - 1, -1, -1):
 		_arcs[i].t += dt
-		if _arcs[i].t > ARC:
+		if _arcs[i].t > _arcs[i].life:
 			_arcs.remove_at(i)
 	queue_redraw()
 
 
 func _draw() -> void:
-	for l: Dictionary in _lashes:
-		_draw_lash(l)
 	for a: Dictionary in _arcs:
 		_draw_arc(a)
 	for n: Dictionary in _numbers:
@@ -131,10 +134,10 @@ func _draw() -> void:
 func _draw_arc(a: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = a.seed + int(a.t / 0.06) * 7919
-	var fade := 1.0 - smoothstep(0.45, 1.0, a.t / ARC)
+	var fade := 1.0 - smoothstep(0.45, 1.0, a.t / a.life)
 	var along: Vector2 = a.to - a.from
 	var side := along.normalized().orthogonal()
-	var n := clampi(int(along.length() / 24.0), 3, 16)
+	var n := clampi(int(along.length() / 24.0), 3, 28)
 	var pts := PackedVector2Array([a.from])
 	for i in range(1, n):
 		pts.append(a.from + along * ((i + rng.randf_range(-0.25, 0.25)) / n) + side * rng.randf_range(-13.0, 13.0))
@@ -144,37 +147,15 @@ func _draw_arc(a: Dictionary) -> void:
 		if rng.randf() < 0.4:
 			var out := (along.normalized() * rng.randf_range(0.2, 1.0) + side * rng.randf_range(-1.0, 1.0)).normalized() * rng.randf_range(14.0, 34.0)
 			twigs.append_array([pts[i], pts[i] + out])
-	for coat: Array in [[Color(0.10, 0.16, 0.36, 0.55), 11.0], [Color(0.36, 0.60, 0.95, 0.9), 5.5], [Color(0.93, 0.97, 1.0, 1.0), 2.2]]:
+	var half := pts.slice(0, n / 2 + 1)
+	var rest := pts.slice(n / 2)          # thinner, like the end of a branch
+	for coat: Array in [[Color(a.hue * 0.32, 0.6), 11.0], [Color(a.hue, 0.9), 5.5], [Color(0.93, 0.97, 1.0, 1.0), 2.2]]:
 		var c: Color = coat[0]
 		c.a *= fade
-		draw_polyline(pts, c, coat[1] * a.k)
+		draw_polyline(half, c, coat[1] * a.k, true)
+		draw_polyline(rest, c, coat[1] * a.k * 0.62, true)
 		if not twigs.is_empty():
 			draw_multiline(twigs, c, coat[1] * 0.45 * a.k)
-
-
-func _draw_lash(l: Dictionary) -> void:
-	var k: float = l.t / 0.26
-	var reach := minf(1.0, k * 3.2)
-	var fade := 1.0 - maxf(0.0, k - 0.45) / 0.55
-	var side: Vector2 = l.dir.orthogonal()
-	var pts := PackedVector2Array()
-	for i in 19:
-		var u := i / 18.0
-		var wave: float = sin(u * 7.0 + l.bend * 2.0 - k * 5.0) * 15.0 * u * (1.0 - k * 0.6) + l.bend * 20.0 * u * (1.0 - u)
-		pts.append(l.from + l.dir * l.len * u * reach + side * wave)
-	var dark := Color(0.13, 0.05, 0.06, fade)
-	var body: Color = l.color.darkened(0.25)
-	body.a = fade
-	for i in 18:
-		var w := lerpf(11.0, 3.0, i / 18.0)
-		draw_line(pts[i], pts[i + 1], dark, w + 4.0)
-	for i in 18:
-		var w := lerpf(7.0, 1.5, i / 18.0)
-		draw_line(pts[i], pts[i + 1], body, w)
-		var n := (pts[i + 1] - pts[i]).normalized().orthogonal() * (1.0 if i % 2 == 0 else -1.0)
-		var tip := pts[i] + n * lerpf(17.0, 8.0, i / 18.0)
-		draw_line(pts[i], tip, dark, 4.0)
-		draw_line(pts[i], tip, Color(0.72, 0.62, 0.5, fade), 1.8)
 
 
 func clear() -> void:
@@ -183,7 +164,6 @@ func clear() -> void:
 		_pool.append(f.node)
 	_live.clear()
 	_numbers.clear()
-	_lashes.clear()
 	_arcs.clear()
 
 

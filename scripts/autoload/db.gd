@@ -74,9 +74,9 @@ const WEAPONS := {
 	whip = {
 		names = ["가시 채찍", "장미 가시 채찍", "가시 왕관 채찍"], pair = "thorns", close = true,
 		desc = "가까운 적 쪽으로 길게 후려친다.",
-		ups = ["", "피해 증가", "사거리 증가", "앞뒤를 함께 후려친다", "피해 증가", "더 빠르고 길어진다", "사방으로 가시가 뻗어 나간다"],
-		dmg = [17, 22, 27, 33, 41, 50, 76], cd = [1.55, 1.5, 1.45, 1.4, 1.3, 1.15, 1.05],
-		area = [205, 215, 240, 250, 262, 290, 320], count = [1, 1, 1, 2, 2, 2, 5],
+		ups = ["", "피해 증가", "사거리 증가", "앞뒤를 함께 후려친다", "피해 증가", "더 빠르고 길어진다", "크게 한 바퀴 휘둘러 둘레를 모두 후려친다"],
+		dmg = [16, 20, 25, 30, 37, 45, 66], cd = [1.55, 1.5, 1.45, 1.4, 1.3, 1.15, 1.05],
+		area = [205, 215, 240, 250, 262, 290, 285], count = [1, 1, 1, 2, 2, 2, 1],
 	},
 	scythe = {
 		names = ["초승달 낫", "쌍 초승달 낫", "일식의 낫"], pair = "hourglass",
@@ -232,32 +232,36 @@ const AFFIXES := {
 # ------------------------------------------------------- mini-bosses and bosses
 # moves: names understood by scripts/game/boss_brain.gd
 # looks: -1 for those whose pictures face left
+## The horde may have so many shots in the air at once, and fewer while a boss
+## fights: the bosses' own blows need the room.
+const SHOTS := {horde = 9, boss = 3}
+
 const MINIBOSSES := {
 	seraph = {name = "스테인드글라스 세라핌", hp = 400, speed = 84, dmg = 16, r = 50, s = 0.46, fly = true,
-		moves = ["shards", "dive"], poses = {shards = "seraph_shards", dive = "seraph_dive"}},
+		element = "storm", moves = ["beams", "dive"], poses = {beams = "seraph_shards", dive = "seraph_dive"}},
 	crow_queen = {name = "까마귀 여왕", hp = 950, speed = 78, dmg = 17, r = 54, s = 0.48, looks = -1,
-		moves = ["murder", "spiral"], poses = {}},
+		element = "storm", moves = ["murder", "spiral"], poses = {}},
 	grave_keeper = {name = "묘지 수호자", hp = 1050, speed = 66, dmg = 19, r = 50, s = 0.48, looks = -1,
-		moves = ["sweep", "hands"], poses = {sweep = "grave_keeper_swing", hands = "grave_keeper_hands"}},
+		element = "water", moves = ["sweep", "hands"], poses = {sweep = "grave_keeper_swing", hands = "grave_keeper_hands"}},
 	archbishop = {name = "역병 대주교", hp = 1050, speed = 62, dmg = 18, r = 48, s = 0.48, looks = -1,
-		moves = ["plague", "cross"], poses = {}},
+		element = "poison", moves = ["plague", "cross"], poses = {}},
 	jailer = {name = "녹슨 사슬 간수", hp = 1150, speed = 70, dmg = 22, r = 54, s = 0.48,
-		moves = ["triple", "slam"], poses = {}},
+		element = "storm", moves = ["triple", "slam"], poses = {}},
 	bell_golem = {name = "청동 종 골렘", hp = 1250, speed = 58, dmg = 22, r = 56, s = 0.50,
-		moves = ["slam", "toll"], poses = {slam = "bell_golem_slam", toll = "bell_golem_ring"}},
+		element = "ice", moves = ["slam", "toll"], poses = {slam = "bell_golem_slam", toll = "bell_golem_ring"}},
 }
 
 const BOSSES := {
 	1: {name = "타락한 성당 기사", hp = 1150, speed = 84, dmg = 20, r = 60, s = 0.52, s_act = 0.52,
-		moves = ["slam", "chain", "charge"], awake = ["slam", "chain", "cross", "summon"], minion = "shadow_imp"},
-	2: {name = "잿빛 거목 왕", hp = 2500, speed = 60, dmg = 23, r = 66, s = 0.52, s_act = 0.52,
-		moves = ["triple", "breath", "slam"], awake = ["triple", "breath", "embers", "summon"], minion = "ember_imp"},
-	3: {name = "익사한 주교", hp = 2700, speed = 72, dmg = 25, r = 58, s = 0.52, s_act = 0.52,
-		moves = ["wave", "toll", "hands"], awake = ["wave", "serpents", "spiral", "hands"], minion = "blue_eel"},
-	4: {name = "진홍 장미 여왕 기사", hp = 2900, speed = 98, dmg = 27, r = 54, s = 0.50, s_act = 0.52,
-		moves = ["charge", "thorns", "sweep"], awake = ["charge", "thorns", "petals", "checker"], minion = "thorn_wolf"},
-	5: {name = "얼어붙은 종 왕", hp = 3400, speed = 76, dmg = 30, r = 62, s = 0.54, s_act = 0.54,
-		moves = ["slam", "toll", "shardcross"], awake = ["slam", "toll", "checker", "icefall", "summon"], minion = "frozen_crow"},
+		element = "storm", moves = ["slam", "chain", "charge"], awake = ["slam", "storm", "chain", "cross", "summon"], minion = "shadow_imp"},
+	2: {name = "잿빛 거목 왕", hp = 2050, speed = 60, dmg = 23, r = 66, s = 0.52, s_act = 0.52,
+		element = "flame", moves = ["triple", "breath", "slam"], awake = ["triple", "breath", "meteors", "slam", "summon"], minion = "ember_imp"},
+	3: {name = "익사한 주교", hp = 2150, speed = 72, dmg = 25, r = 58, s = 0.52, s_act = 0.52,
+		element = "water", moves = ["wave", "toll", "hands"], awake = ["wave", "serpents", "conduct", "hands"], minion = "blue_eel"},
+	4: {name = "진홍 장미 여왕 기사", hp = 2450, speed = 98, dmg = 27, r = 54, s = 0.50, s_act = 0.52,
+		element = "thorn", moves = ["charge", "thorns", "sweep"], awake = ["charge", "thorns", "bloom", "checker"], minion = "thorn_wolf"},
+	5: {name = "얼어붙은 종 왕", hp = 3000, speed = 76, dmg = 30, r = 62, s = 0.54, s_act = 0.54,
+		element = "ice", moves = ["slam", "toll", "icecross"], awake = ["slam", "toll", "checker", "icefall", "summon"], minion = "frozen_crow"},
 }
 
 # -------------------------------------------------------------------- chapters

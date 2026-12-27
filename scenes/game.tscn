@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/hero_rig.gd" id="rig"]
 [ext_resource type="Script" path="res://scripts/game/game.gd" id="1"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/game/player.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/game/shots.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/game/arsenal.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/game/eruptions.gd" id="eruptions"]
 [ext_resource type="Script" path="res://scripts/game/fx.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/game/overlay.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/game/weather.gd" id="11"]
@@ -59,6 +60,10 @@ script = ExtResource("6")
 
 [node name="Rig" type="Node2D" parent="Actors/Player"]
 script = ExtResource("rig")
+
+[node name="Eruptions" type="Node2D" parent="Actors"]
+y_sort_enabled = true
+script = ExtResource("eruptions")
 
 [node name="Arsenal" type="Node2D" parent="."]
 script = ExtResource("8")

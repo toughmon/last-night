@@ -18,7 +18,8 @@ var _rings: Array = []
 var _heart: Sprite2D
 var _beat := 0.0
 var _add := CanvasItemMaterial.new()
-var _whip_turn := 0.0
+var _whip_side := 1.0
+var _lashes: Array[Lash] = []
 var _flared := -9.0            ## when the lantern last lit up
 var armed := true              ## the hero strikes on their own; tests switch it off
 var _blow_cd := 0.35
@@ -37,6 +38,7 @@ func tick(dt: float) -> void:
 			var i: int = game.build.weapons[id] - 1
 			var wait: float = call("_" + id, i)
 			_cd[id] = wait * (haste if wait > 0.12 else 1.0)
+	_tick_lashes(dt)
 	_tick_melee(dt, haste)
 	_flare()
 	_tick_aura(dt)
@@ -325,28 +327,26 @@ func _whip(i: int) -> float:
 	var foe := _aim(length * 1.1)
 	if foe == null:
 		return 0.1
-	var at := game.player.position
-	var n := int(_n("whip", "count", i))
-	var dirs: Array = [(foe.position - at).normalized()]
-	if n == 2:
-		dirs.append(-dirs[0])
-	elif n > 2:
-		dirs.clear()
-		_whip_turn += 0.45
-		for k in n:
-			dirs.append(Vector2.from_angle(_whip_turn + TAU * k / n))
-	var seen: Dictionary = {}
-	for dir: Vector2 in dirs:
-		game.fx.lash(_hand() + Vector2(0, 14), dir, length, 40.0, Color(0.42, 0.18, 0.16) if i < 6 else Color(0.55, 0.12, 0.14))
-		for e: Enemy in game.grid.in_circle(at + dir * length * 0.5, length * 0.5 + 20.0):
-			var d := e.position - at
-			var along := d.dot(dir)
-			if along > -e.radius and along < length + e.radius and absf(d.dot(dir.orthogonal())) < 40.0 + e.radius and not seen.has(e.uid):
-				seen[e.uid] = true
-				game.strike(e, _dmg("whip", i), "whip", at, 130.0)
-	game.player.throw(dirs[0])
-	Sfx.play("whip", at)
+	var dir := (foe.position - game.player.position).normalized()
+	_whip_side = -_whip_side
+	# the second vine cracks behind the hero
+	for k in int(_n("whip", "count", i)):
+		var lash := Lash.new(game, dir if k == 0 else -dir, length, _dmg("whip", i), _whip_side)
+		lash.whirl = i == Db.WEAPON_EVOLVED - 1
+		lash.rose = 9 if lash.whirl else (3 if i >= 3 else 0)
+		lash.position = game.player.position
+		add_child(lash)
+		_lashes.append(lash)
+	game.player.throw(dir)
+	Sfx.play("whip", game.player.position)
 	return _n("whip", "cd", i)
+
+
+func _tick_lashes(dt: float) -> void:
+	for i in range(_lashes.size() - 1, -1, -1):
+		if not _lashes[i].tick(dt):
+			_lashes[i].queue_free()
+			_lashes.remove_at(i)
 
 
 # ---------------------------------------------------------------- moon scythe
@@ -553,4 +553,7 @@ func clear_transients() -> void:
 	for r: Dictionary in _rings:
 		r.node.queue_free()
 	_rings.clear()
+	for lash in _lashes:
+		lash.queue_free()
+	_lashes.clear()
 	_shield_hits.clear()

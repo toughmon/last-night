@@ -276,9 +276,12 @@ func _think(dt: float, game: Game) -> Vector2:
 		"shoot":
 			set_face(dir.x)
 			shot_cd -= dt
-			if shot_cd < STRUCK - 0.03 and dist < 520.0:
+			if shot_cd < STRUCK and (dist >= 520.0 or not game.shots.room()):
+				# out of reach, or enough in the air already: hold it back
+				shot_cd = STRUCK + (0.0 if dist >= 520.0 else randf_range(0.3, 1.2))
+			if shot_cd < STRUCK - 0.03:
 				swing()
-			if shot_cd <= 0.0 and dist < 520.0:
+			if shot_cd <= 0.0:
 				shot_cd = randf_range(3.2, 4.6)
 				game.shots.enemy_shot(info.shot, position - Vector2(0, radius), game.player.position, damage)
 			if dist < 210.0:

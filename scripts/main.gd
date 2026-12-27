@@ -17,6 +17,10 @@ func _ready() -> void:
 		add_child(load("res://scripts/debug/tour.gd").new())
 	elif _pilot_args.has("hero"):
 		add_child(load("res://scripts/debug/hero_sheet.gd").new(_pilot_args))
+	elif _pilot_args.has("dodge"):
+		add_child(load("res://scripts/debug/dodge_check.gd").new(_pilot_args))
+	elif _pilot_args.has("blows"):
+		add_child(load("res://scripts/debug/blow_sheet.gd").new(_pilot_args))
 	elif _pilot_args.has("foes"):
 		add_child(load("res://scripts/debug/foe_sheet.gd").new(_pilot_args))
 	elif _pilot_args.has("test"):

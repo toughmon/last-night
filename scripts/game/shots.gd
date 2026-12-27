@@ -5,55 +5,23 @@ extends Node2D
 enum Mode { STRAIGHT, HOMING, RETURN, LOB }
 
 const HOSTILE := {
-	poison = {key = "effects/poison_cloud", size = 0.17, speed = 0.0, color = Color(0.95, 1.1, 0.8), zone = "poison"},
-	flame = {key = "effects/levelup_ring", size = 0.0, speed = 250.0, color = Color(1.0, 0.66, 0.3), glow = true},
-	dust = {key = "", size = 0.0, speed = 215.0, color = Color(0.95, 0.72, 0.25), glow = true, fan = 3},
-	dawn = {key = "", size = 0.0, speed = 265.0, color = Color(1.0, 0.55, 0.65), glow = true, fan = 2},
-	mirror = {key = "", size = 0.0, speed = 330.0, color = Color(0.85, 0.88, 0.95), glow = true},
-	glass = {key = "", size = 0.0, speed = 285.0, color = Color(0.66, 0.4, 0.95), glow = true},
-	feather = {key = "", size = 0.0, speed = 240.0, color = Color(0.5, 0.36, 0.68), glow = true},
-	ember = {key = "", size = 0.0, speed = 225.0, color = Color(1.0, 0.48, 0.18), glow = true},
-	petal = {key = "", size = 0.0, speed = 205.0, color = Color(0.92, 0.2, 0.24), glow = true},
-	water = {key = "", size = 0.0, speed = 235.0, color = Color(0.4, 0.85, 0.85), glow = true},
-	ice = {key = "", size = 0.0, speed = 245.0, color = Color(0.66, 0.88, 1.0), glow = true},
+	poison = {},                 # a lobbed flask, see enemy_shot
+	flame = {key = "spells/hellbreath_", frames = 4, size = 0.36, speed = 250.0, color = Color.WHITE},
+	dust = {key = "effects/poison_cloud", size = 0.13, speed = 215.0, color = Color(1.6, 1.15, 0.5), fan = 3, spin = 2.4},
+	dawn = {key = "spells/shard", size = 0.36, speed = 265.0, color = Color(1.25, 0.72, 0.85), fan = 2},
+	mirror = {key = "spells/shard", size = 0.34, speed = 330.0, color = Color(0.95, 0.95, 1.05), spin = 11.0},
 }
 
 var game: Game
 var _live: Array = []
 var _pool: Array = []
-var _orb: Texture2D
-var _add := CanvasItemMaterial.new()
-
-
-func _ready() -> void:
-	_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	_orb = _make_orb()
-
-
-## Enemy bullets: bright core, dark rim, readable on snow and on black stone.
-func _make_orb() -> Texture2D:
-	var img := Image.create(64, 64, true, Image.FORMAT_RGBA8)
-	for y in 64:
-		for x in 64:
-			var d := Vector2(x - 31.5, y - 31.5).length() / 31.5
-			var c := Color(0, 0, 0, 0)
-			if d < 0.42:
-				c = Color(1, 1, 1, 1)
-			elif d < 0.70:
-				c = Color(0.72, 0.72, 0.72, 1)
-			elif d < 0.88:
-				c = Color(0.10, 0.10, 0.10, 0.95)
-			elif d < 1.0:
-				c = Color(0.05, 0.05, 0.05, (1.0 - d) / 0.12 * 0.7)
-			img.set_pixel(x, y, c)
-	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)
 
 
 ## opts: mode, pierce, knock, spin, aim (sprite's own angle), target, life, arc,
 ## on_land (Callable), color, slow and freeze (seconds), trail, hit_gap,
 ## frames (the key is the start of that many pictures, flying to the right),
-## on_hit (Callable with the place: the shot bursts instead of striking)
+## on_hit (Callable with the place: the shot bursts instead of striking),
+## foe (sent by the horde, though it hurts nobody by itself)
 func fire(weapon: String, key: String, at: Vector2, vel: Vector2, size: float, radius: float, damage: float, opts := {}) -> void:
 	var s := _take()
 	var frames: int = opts.get("frames", 0)
@@ -70,7 +38,7 @@ func fire(weapon: String, key: String, at: Vector2, vel: Vector2, size: float, r
 		spin = opts.get("spin", 0.0), aim = opts.get("aim", 0.0), target = opts.get("target"), target_uid = opts.target.uid if opts.get("target") != null else 0,
 		from = at, to = opts.get("to", at), arc = opts.get("arc", 0.0), land = opts.get("on_land", Callable()), hits = {},
 		hit_gap = opts.get("hit_gap", 99.0), speed = vel.length(), trail = opts.get("trail", Color(0, 0, 0, 0)), trail_t = 0.0, slow = opts.get("slow", 0.0), freeze = opts.get("freeze", 0.0),
-		key = key, frames = frames, burst = opts.get("on_hit", Callable())})
+		key = key, frames = frames, burst = opts.get("on_hit", Callable()), foe = opts.get("foe", false)})
 
 
 func enemy_shot(kind: String, from: Vector2, at: Vector2, damage: float) -> void:
@@ -88,19 +56,36 @@ func enemy_shot(kind: String, from: Vector2, at: Vector2, damage: float) -> void
 	var n: int = h.get("fan", 1)
 	for i in n:
 		var a := (at - from).angle() + (i - (n - 1) * 0.5) * 0.32
-		bullet(kind, from, Vector2.from_angle(a) * float(h.speed), damage)
+		_send(h, from, Vector2.from_angle(a) * float(h.speed), damage)
 
 
-func bullet(kind: String, from: Vector2, vel: Vector2, damage: float, size := 1.0) -> void:
+## May the horde send another one?
+func room() -> bool:
+	var flying := 0
+	for b: Dictionary in _live:
+		flying += int(b.hostile)
+	return flying < int(Db.SHOTS.horde if game.boss == null else Db.SHOTS.boss)
+
+
+func _send(h: Dictionary, from: Vector2, vel: Vector2, damage: float) -> void:
 	if _live.size() > 420:
 		return
+	var frames: int = h.get("frames", 0)
+	var key: String = h.key + ("0" if frames > 0 else "")
 	var s := _take()
-	s.texture = _orb
-	s.modulate = HOSTILE[kind].color
+	s.texture = Art.tex(key)
+	if h.get("spin", 0.0) == 0.0:
+		s.offset = s.texture.get_size() * 0.5 - Art.anchor(key)
+	s.modulate = h.color
 	s.position = from
-	s.scale = Vector2(0.46, 0.38) * size
+	s.scale = Vector2.ONE * float(h.size)
 	s.rotation = vel.angle()
-	_live.append({node = s, hostile = true, mode = Mode.STRAIGHT, vel = vel, r = 9.0 * size, damage = damage, t = 0.0, life = 6.0, spin = 0.0, from = from, land = Callable()})
+	_live.append({node = s, hostile = true, mode = Mode.STRAIGHT, vel = vel, r = 9.0, damage = damage, t = 0.0, life = 6.0, spin = h.get("spin", 0.0), from = from, land = Callable(), key = h.key, frames = frames})
+
+
+## A meteor or an icicle on its way down to a marked place. The mark does the harm.
+func fall(key: String, frames: int, at: Vector2, from: Vector2, time: float, size: float, color: Color) -> void:
+	fire("", key, from, (at - from).normalized(), size, 0.0, 0.0, {mode = Mode.LOB, frames = frames, to = at, life = time, color = color, foe = true})
 
 
 func _take() -> Sprite2D:
@@ -130,7 +115,7 @@ func tick(dt: float) -> void:
 				b.burst.call(s.position)
 			_drop(i)
 			continue
-		if not b.hostile and b.frames > 0:
+		if b.get("frames", 0) > 0:
 			s.texture = Art.tex(b.key + str(int(b.t * 15.0) % int(b.frames)))
 		match b.mode:
 			Mode.LOB:
@@ -215,7 +200,7 @@ func _drop(i: int) -> void:
 
 func clear_hostile() -> void:
 	for i in range(_live.size() - 1, -1, -1):
-		if _live[i].hostile:
+		if _live[i].hostile or _live[i].foe:
 			_drop(i)
 
 

@@ -799,6 +799,46 @@
    302
   ]
  },
+ "effects/petal_0": {
+  "size": [
+   30,
+   15
+  ],
+  "anchor": [
+   15,
+   7
+  ]
+ },
+ "effects/petal_1": {
+  "size": [
+   37,
+   27
+  ],
+  "anchor": [
+   18,
+   13
+  ]
+ },
+ "effects/petal_2": {
+  "size": [
+   28,
+   22
+  ],
+  "anchor": [
+   14,
+   11
+  ]
+ },
+ "effects/petal_3": {
+  "size": [
+   21,
+   16
+  ],
+  "anchor": [
+   10,
+   8
+  ]
+ },
  "effects/poison_cloud": {
   "size": [
    278,
@@ -5681,6 +5721,26 @@
    111
   ]
  },
+ "spells/briar_0": {
+  "size": [
+   180,
+   170
+  ],
+  "anchor": [
+   90,
+   154
+  ]
+ },
+ "spells/briar_1": {
+  "size": [
+   180,
+   170
+  ],
+  "anchor": [
+   90,
+   154
+  ]
+ },
  "spells/fireball_0": {
   "size": [
    150,
@@ -5799,6 +5859,106 @@
   "anchor": [
    37,
    92
+  ]
+ },
+ "spells/hellbreath_0": {
+  "size": [
+   170,
+   110
+  ],
+  "anchor": [
+   126,
+   55
+  ]
+ },
+ "spells/hellbreath_1": {
+  "size": [
+   170,
+   110
+  ],
+  "anchor": [
+   126,
+   55
+  ]
+ },
+ "spells/hellbreath_2": {
+  "size": [
+   170,
+   110
+  ],
+  "anchor": [
+   126,
+   55
+  ]
+ },
+ "spells/hellbreath_3": {
+  "size": [
+   170,
+   110
+  ],
+  "anchor": [
+   126,
+   55
+  ]
+ },
+ "spells/hellfire_0": {
+  "size": [
+   130,
+   165
+  ],
+  "anchor": [
+   65,
+   152
+  ]
+ },
+ "spells/hellfire_1": {
+  "size": [
+   130,
+   165
+  ],
+  "anchor": [
+   65,
+   152
+  ]
+ },
+ "spells/hellfire_2": {
+  "size": [
+   130,
+   165
+  ],
+  "anchor": [
+   65,
+   152
+  ]
+ },
+ "spells/hellfire_3": {
+  "size": [
+   130,
+   165
+  ],
+  "anchor": [
+   65,
+   152
+  ]
+ },
+ "spells/hellfire_4": {
+  "size": [
+   130,
+   165
+  ],
+  "anchor": [
+   65,
+   152
+  ]
+ },
+ "spells/hellfire_5": {
+  "size": [
+   130,
+   165
+  ],
+  "anchor": [
+   65,
+   152
   ]
  },
  "spells/ice_spikes": {
@@ -6229,6 +6389,16 @@
   "anchor": [
    204,
    264
+  ]
+ },
+ "weapons/whip_lash": {
+  "size": [
+   941,
+   60
+  ],
+  "anchor": [
+   0,
+   30
   ]
  }
 }

@@ -33,7 +33,7 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--test="):
 			which = arg.trim_prefix("--test=")
-	for group: String in ["gacha", "build", "save", "content", "input", "flow", "hero", "upgrade", "foes", "lucky"]:
+	for group: String in ["gacha", "build", "save", "content", "input", "flow", "hero", "upgrade", "foes", "lucky", "blows", "dodge", "whip"]:
 		if which == "all" or which == group:
 			await call("_test_" + group)
 	check("no script errors", _watch.errors == 0, _watch.errors)
@@ -318,6 +318,7 @@ func _test_content() -> void:
 		game.shots.clear()
 		game.zones.clear()
 		game.build.weapons = {trial[0]: trial[1]}
+		game.arsenal._cd.clear()
 		game.damage_by.clear()
 		var row: Array = []
 		for i in 4:
@@ -987,6 +988,217 @@ func _test_foes() -> void:
 		check(id + " falls", not e.alive and e._key == e.walk_key and int(Art.info(e.walk_key).fall) == 4)
 		_ticks(game, 0.9)
 		check(id + " lies down", e.frame >= 10 + int(Art.info(e.walk_key).hit) + 3, e.frame)
+	await _close(game)
+
+
+# ------------------------------------------------------------- blows of the bosses
+## Somebody who needs 0.45 s to notice a mark can walk out of every blow.
+func _test_dodge() -> void:
+	_fresh()
+	var game := await _new_game()
+	game.set_process(false)
+	var cases: Array = []
+	for n: int in Db.BOSSES:
+		cases.append([str(n), n, Db.BOSSES[n].moves, false])
+		cases.append([str(n), n, Db.BOSSES[n].awake, true])
+	for id: String in Db.MINIBOSSES:
+		cases.append([id, 3, Db.MINIBOSSES[id].moves, false])
+	var all := 0
+	var landed := 0
+	for c: Array in cases:
+		game.chapter = c[1]
+		for move: String in c[2]:
+			if move in Dodger.CREATURES:
+				continue
+			var hit := 0
+			for i in 12:
+				hit += int(Dodger.meet(game, c[0], c[3], move, 0.45, 330) > 0)
+			all += 12
+			landed += hit
+			check("%s%s %s can be dodged" % [c[0], " awake" if c[3] else "", move], hit <= 5, "%d of 12 landed" % hit)
+	check("a dodging hero is seldom struck", landed < all * 0.1, "%d of %d" % [landed, all])
+	print("DODGE %d of %d blows landed" % [landed, all])
+	await _close(game)
+
+
+## The vine strikes what it touches, once, and nothing beyond its reach.
+func _test_whip() -> void:
+	_fresh()
+	var game := await _new_game()
+	game.set_process(false)
+	for level in [1, 4, Db.WEAPON_EVOLVED]:
+		var reach: float = Db.WEAPONS.whip.area[level - 1]
+		var first := _lone(game, func() -> Enemy: return game.spawner.spawn("ash_wolf", game.arena.center + Vector2(reach * 0.6, 0)))
+		game.player.position = game.arena.center
+		var foes: Array[Enemy] = [first]
+		for place: Vector2 in [Vector2(-reach * 0.7, 0), Vector2(0, -reach * 0.7), Vector2(0, reach * 0.7), Vector2(reach + 90, 0), Vector2(-reach - 90, 0)]:
+			foes.append(game.spawner.spawn("ash_wolf", game.arena.center + place))
+		for e in foes:
+			e.speed = 0.0
+			e.max_hp = 1e6
+			e.hp = 1e6
+		_ticks(game, 0.05)
+		game.arsenal._whip(level - 1)
+		_ticks(game, 0.7)
+		var name := "whip %d" % level
+		var dmg: float = Db.WEAPONS.whip.dmg[level - 1]
+		var lost := foes.map(func(e: Enemy) -> float: return 1e6 - e.hp)
+		check(name + " strikes ahead", lost[0] > 0.0, lost)
+		check(name + " strikes behind only with a second vine or all round", (lost[1] > 0.0) == (level > 1), lost)
+		if level == Db.WEAPON_EVOLVED:
+			check(name + " strikes all round", lost[2] > 0.0 and lost[3] > 0.0, lost)
+		check(name + " does not reach beyond its tip", lost[4] == 0.0 and lost[5] == 0.0, lost)
+		check(name + " strikes each foe once a vine", lost.max() <= dmg * 2.6 * Db.WEAPONS.whip.count[level - 1], lost)
+		check(name + " is gone again", game.arsenal._lashes.is_empty() and game.arsenal.get_children().filter(func(n: Node) -> bool: return n is Lash and not n.is_queued_for_deletion()).is_empty())
+	# a chapter that ends in the middle of a crack leaves nothing behind
+	_lone(game, func() -> Enemy: return game.spawner.spawn("ash_wolf", game.arena.center + Vector2(90, 0)))
+	game.player.position = game.arena.center
+	_ticks(game, 0.05)
+	game.arsenal._whip(3)
+	check("two vines crack", game.arsenal._lashes.size() == 2, game.arsenal._lashes.size())
+	game.arsenal.clear_transients()
+	check("and are cleared away", game.arsenal._lashes.is_empty())
+	await _close(game)
+
+
+func _test_blows() -> void:
+	const DT := 1.0 / 60.0
+	for key: String in Eruptions.pictures():
+		check("picture " + key, Art.has(key))
+	for element: String in Eruptions.LOOK:
+		check("sound of " + element, Sfx.MIX.has(Eruptions.LOOK[element].sound))
+	_fresh()
+	var game := await _new_game()
+	var harmless := ["summon", "murder", "serpents", "plague"]      # they send creatures or flasks instead
+	var cases: Array = []
+	for n: int in Db.BOSSES:
+		cases.append([n, "", Db.BOSSES[n].moves, false])
+		cases.append([n, "", Db.BOSSES[n].awake, true])
+	for id: String in Db.MINIBOSSES:
+		cases.append([3, id, Db.MINIBOSSES[id].moves, false])
+	for c: Array in cases:
+		game.chapter = c[0]
+		for move: String in c[2]:
+			var who: String = "%s%s %s" % [c[1] if c[1] != "" else "boss %d" % c[0], " awake" if c[3] else "", move]
+			var e := _lone(game, func() -> Enemy: return game.spawner.spawn_boss() if c[1] == "" else game.spawner.spawn_miniboss(c[1]))
+			if c[3]:
+				e.brain.awake = true
+			game.player.position = game.arena.center
+			e.position = game.player.position + Vector2(-190, -130)
+			e.brain._wait = 99.0
+			game.player.invuln = 1.0e6
+			_ticks(game, 0.1)
+			game.telegraphs.clear()
+			game.fx.clear()
+			game.eruptions.clear()
+			e.brain.call("_" + move)
+			var flying := 0
+			var shown := 0.0         # how long the first mark was seen before it struck
+			var broke := false
+			var stray := 0
+			for i in 260:
+				var due: Array = game.telegraphs._live.filter(func(g: Dictionary) -> bool: return not g.fired and g.t + DT >= g.delay)
+				var before: int = game.eruptions.count()
+				game.tick(DT)
+				for other: Enemy in game.enemies:
+					if other != e and other.alive and move not in harmless:
+						other.start_dying(0.01)
+				flying += game.shots._live.filter(func(b: Dictionary) -> bool: return b.hostile and b.mode == Shots.Mode.STRAIGHT).size()
+				if not due.is_empty():
+					if shown == 0.0:
+						shown = due[0].delay
+					broke = broke or game.eruptions.count() > before or not game.fx._arcs.is_empty()
+				for g: Dictionary in game.telegraphs._live:
+					stray += int(g.opts.get("owner") != e or not Eruptions.LOOK.has(g.opts.get("fx", "")))
+			check(who + ": no bullets", flying == 0, flying)
+			check(who + ": every mark has its owner and an element", stray == 0, stray)
+			if move not in harmless:
+				check(who + ": announced, then breaks out of the floor", shown >= 0.5 and broke, [shown, broke])
+			check(who + ": the floor is clear again", game.telegraphs.count() == 0 and game.eruptions.count() == 0, [game.telegraphs.count(), game.eruptions.count()])
+	game.player.invuln = 0.0
+
+	# what rises stands on the marked floor, whatever the shape
+	game.chapter = 5
+	var king := _lone(game, func() -> Enemy: return game.spawner.spawn_boss())
+	for shape: String in ["circle", "ring", "fan", "line", "cross", "triple", "spiral", "checker"]:
+		for element: String in ["flame", "storm"]:
+			game.telegraphs.clear()
+			game.eruptions.clear()
+			game.telegraphs.add(shape, game.arena.center, 0.7, Vector2(500, 600), 9.0, 1.0)
+			var g: Dictionary = game.telegraphs._live[0]
+			var spots := game.eruptions.fill(shape, g.node, g.size, element, game.arena.center)
+			check("%s fills a %s" % [element, shape], spots.size() >= 4 and spots.all(func(at: Vector2) -> bool: return game.telegraphs.covers(shape, g.node, at)), spots.size())
+	# the line starts at the boss and runs along its middle
+	game.telegraphs.clear()
+	game.telegraphs.add("line", game.arena.center, 0.0, Vector2(200, 600), 9.0, 1.0)
+	var line: Dictionary = game.telegraphs._live[0]
+	var hit := func(x: float, y: float) -> bool: return game.telegraphs.covers("line", line.node, game.arena.center + Vector2(x, y))
+	check("a line runs straight ahead", hit.call(300, 0) and hit.call(300, 30) and hit.call(300, -30) and not hit.call(300, 60) and not hit.call(300, -60))
+	game.telegraphs.clear()
+
+	# hurt inside, unhurt outside; ice slows; a breath burns until it ends
+	var stand := func(element: String, place: Vector2, opts: Dictionary) -> Array:
+		game.telegraphs.clear()
+		game.zones.clear()
+		game.player.position = game.arena.center + place
+		game.player.velocity = Vector2.ZERO
+		game.player.hp = game.player.max_hp
+		game.player.invuln = 0.0
+		game.player._chill = 0.0
+		king.position = game.arena.center + Vector2(900, 0)
+		king.brain._wait = 99.0
+		var o := opts.duplicate()
+		o["fx"] = element
+		game.telegraphs.add("circle", game.arena.center, 0.0, Vector2(300, 300), 0.3, 5.0, o)
+		var blows := 0
+		var cold := false
+		var last := game.player.hp
+		for i in 130:
+			game.tick(DT)
+			blows += int(game.player.hp < last - 0.5)
+			last = game.player.hp
+			cold = cold or game.player._chill > 0.0
+		return [blows, cold]
+	check("fire strikes once", stand.call("flame", Vector2.ZERO, {}) == [1, false])
+	check("nobody is hurt beside the mark", stand.call("flame", Vector2(170, 0), {}) == [0, false])
+	check("ice strikes and slows", stand.call("ice", Vector2.ZERO, {}) == [1, true])
+	check("lightning does not slow", stand.call("storm", Vector2.ZERO, {}) == [1, false])
+	check("a held blow goes on hurting", stand.call("flame", Vector2.ZERO, {hold = 1.0})[0] == 2)
+	stand.call("flame", Vector2(400, 0), {leave = ["fire", 40.0, 3, 9.0]})
+	check("fire stays on the floor", game.zones._live.filter(func(z: Dictionary) -> bool: return z.hostile and z.look == "fire").size() == 3)
+
+	# a crowd of shooters does not fill the air, least of all beside a boss
+	for boss_there: bool in [false, true]:
+		game.chapter = 3
+		var e := _lone(game, func() -> Enemy: return game.spawner.spawn_boss())
+		if not boss_there:
+			e.start_dying(0.01)
+			game.boss = null
+		else:
+			e.brain._wait = 99.0
+		for i in 40:
+			game.spawner.spawn("candle_ghost", game.player.position + Vector2.from_angle(TAU * i / 40.0) * 330.0)
+		var most := 0
+		var sent := 0
+		for i in 600:
+			game.player.invuln = 1.0
+			for ghost: Enemy in game.enemies:
+				ghost.hp = ghost.max_hp
+			game.tick(DT)
+			var now := game.shots._live.filter(func(b: Dictionary) -> bool: return b.hostile).size()
+			sent += maxi(0, now - most)
+			most = maxi(most, now)
+		var limit: int = Db.SHOTS.boss if boss_there else Db.SHOTS.horde
+		check("forty shooters keep to %d shots%s" % [limit, " beside a boss" if boss_there else ""], sent > 0 and most <= limit + 1, most)
+	king = _lone(game, func() -> Enemy: return game.spawner.spawn_boss())
+
+	# a boss that falls takes its blows with it
+	king.brain._meteors()
+	_ticks(game, 0.5)
+	check("meteors are on their way", game.shots._live.any(func(b: Dictionary) -> bool: return b.foe))
+	game.strike(king, 1.0e12, "test", game.player.position, 0.0)
+	_ticks(game, 1.5)
+	check("a fallen boss leaves no blow behind", game.telegraphs.count() == 0 and game.zones._live.is_empty() and not game.shots._live.any(func(b: Dictionary) -> bool: return b.hostile or b.foe))
 	await _close(game)
 
 

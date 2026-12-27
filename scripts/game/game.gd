@@ -54,6 +54,7 @@ var _sweep := false          ## clear all hazards once this tick's loops are don
 @onready var zones: Zones = $Zones
 @onready var pickups: Pickups = $Pickups
 @onready var actors: Node2D = $Actors
+@onready var eruptions: Eruptions = $Actors/Eruptions
 @onready var player: Player = $Actors/Player
 @onready var shots: Shots = $Shots
 @onready var arsenal: Arsenal = $Arsenal
@@ -66,7 +67,7 @@ var _sweep := false          ## clear all hazards once this tick's loops are don
 
 func _ready() -> void:
 	actor_material.shader = preload("res://shaders/actor.gdshader")
-	for part: Node in [telegraphs, zones, pickups, shots, arsenal, fx, shadows, overlay, weather, hud]:
+	for part: Node in [telegraphs, eruptions, zones, pickups, shots, arsenal, fx, shadows, overlay, weather, hud]:
 		part.game = self
 	fx.floor_layer = floor_fx
 	spawner.game = self
@@ -94,6 +95,7 @@ func start_chapter(n: int) -> void:
 	zones.clear()
 	shots.clear()
 	fx.clear()
+	eruptions.clear()
 	pickups.clear()
 	arsenal.clear_transients()
 	arena.build(self, n)
@@ -110,7 +112,7 @@ func start_chapter(n: int) -> void:
 		Art.forget("miniboss/")
 		Art.forget("lucky/")
 		Art.forget("boss/ch%d/" % (n - 1))
-	Art.warm(Spawner.pictures(n))
+	Art.warm(Spawner.pictures(n) + Eruptions.pictures())
 
 
 func _process(delta: float) -> void:
@@ -156,6 +158,7 @@ func tick(dt: float) -> void:
 	shots.tick(dt)
 	zones.tick(dt)
 	telegraphs.tick(dt)
+	eruptions.tick(dt)
 	pickups.tick(dt)
 	fx.tick(dt)
 	arena.tick(dt)

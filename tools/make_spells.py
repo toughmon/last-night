@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pictures for the spells that no sheet holds: fire, frost, chain lightning
-and meteors, with their level-up icons.
+and meteors, with their level-up icons; and the crimson fire and the thorns
+that bosses call up.
 
     python tools/make_spells.py            (after slice_sheets.py)
 
@@ -16,6 +17,7 @@ from slice_sheets import OUT, lift, load, save
 
 rng = np.random.default_rng(11)
 FIRE = [(0.00, (26, 10, 10)), (0.10, (62, 18, 12)), (0.26, (142, 42, 16)), (0.45, (206, 88, 26)), (0.66, (240, 150, 54)), (0.86, (252, 208, 118)), (1.0, (255, 240, 200))]
+HELL = [(0.00, (20, 5, 10)), (0.10, (64, 8, 16)), (0.26, (140, 18, 20)), (0.46, (208, 44, 26)), (0.68, (242, 104, 46)), (0.88, (255, 182, 100)), (1.0, (255, 236, 190))]
 
 
 # ------------------------------------------------------------------- painting
@@ -105,7 +107,7 @@ def polygon(shape, points, soft=1.0):
 
 
 # --------------------------------------------------------------------- flames
-def comet(frames, w=300, h=180, radius=50, tail=1.0, core=1.0):
+def comet(frames, w=300, h=180, radius=50, tail=1.0, core=1.0, stops=FIRE):
     """A ball of fire flying to the right; the frames loop."""
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     cx, cy = w - radius - 26, h / 2
@@ -122,7 +124,7 @@ def comet(frames, w=300, h=180, radius=50, tail=1.0, core=1.0):
         body = 1.10 - d ** 1.7
         heat = body * (1 - 0.55 * u) + (n - 0.56) * (0.45 + 1.5 * u) + (m - 0.5) * 0.5 * u
         heat *= np.interp(u, [0, 0.8, 1], [1, 0.85, 0])
-        out.append(flame(heat * core))
+        out.append(flame(heat * core, stops))
     return out
 
 
@@ -165,6 +167,70 @@ def tongues(frames, w=150, h=200):
         heat[(up < -0.07) | (up > 1.0)] = 0
         out.append(flame(heat))
     return out
+
+
+def pyre(frames, w=260, h=330):
+    """Three crimson tongues that tear apart at the top."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    n = field(w, h, [(9, 30, 1.0), (5, 13, 0.55), (3, 7, 0.2)]).T
+    s = field(w, h, [(26, 34, 1.0)]).T
+    out = []
+    for f in range(frames):
+        k = np.roll(n, -f * h // frames, 0)
+        sway = np.roll(s, -f * h // frames, 0) - 0.5
+        heat = np.full((h, w), -1.0, np.float32)
+        for i, (x, tall, wide) in enumerate([(0.50, 0.97, 52), (0.27, 0.62, 38), (0.74, 0.70, 40)]):
+            tall *= 1 + 0.09 * np.sin(2 * np.pi * (f / frames + i / 3))
+            up = (h - 22 - yy) / ((h - 34) * tall)
+            v = up.clip(0, 1)
+            lean = (x - 0.5) * 46 * (1 - v) ** 2 - (x - 0.5) * 30 * v
+            width = wide * (1 - v) ** 0.9 * np.interp(up, [-0.07, 0.03, 0.22], [0.25, 0.9, 1.08])
+            d = np.abs(xx - w * x - lean * 0.4 - sway * (150 * v + 16)) / np.maximum(width, 0.5)
+            t = (1.08 - d ** 1.7) * (1 - 0.50 * v) + (k - 0.54) * (0.45 + 2.0 * v)
+            t[(up < -0.06) | (up > 1.0)] = -1
+            heat = np.maximum(heat, t)
+        out.append(flame(heat, HELL))
+    return out
+
+
+def briar(seed, w=360, h=340):
+    """Blood-red thorns, bent and barbed, bursting out of torn earth."""
+    r = np.random.default_rng(seed)
+    out = np.zeros((h, w, 4), np.float32)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    foot = np.array([w / 2, h - 34.0])
+    stems = [(-1.02, 0.60), (1.05, 0.58), (-0.62, 0.80), (0.66, 0.84), (-0.22, 0.97), (0.24, 0.90), (-0.86, 0.40), (0.84, 0.42), (0.02, 0.62)]
+
+    def spike(base, angle, length, thick, bend):
+        nonlocal out
+        u = np.linspace(0, 1, 40)
+        a = angle + bend * u ** 1.4
+        step = np.stack([np.sin(a), -np.cos(a)], 1) * length / 40
+        mid = base + np.cumsum(step, 0)
+        side = np.stack([np.cos(a), np.sin(a)], 1) * (thick * (1 - u) ** 0.85)[:, None]
+        body = polygon(out.shape, np.vstack([mid - side, (mid + side)[::-1]]), 0.7)
+        rim = polygon(out.shape, np.vstack([mid - side * 1.0 - [2.4, 0], (mid + side * 1.0 + [2.4, 0])[::-1]]), 1.0)
+        lit = polygon(out.shape, np.vstack([mid - side * 0.72, (mid - side * 0.18)[::-1]]), 1.6)
+        rise = ((foot[1] - yy) / (h * 0.85)).clip(0, 1)
+        shade = ramp(rise, [(0, (34, 16, 20)), (0.4, (92, 22, 28)), (0.8, (164, 38, 38)), (1, (214, 96, 76))])
+        shade = shade + lit[..., None] * np.array([70, 84, 118], np.float32) * (0.45 + 0.55 * rise[..., None])
+        out = over(np.dstack([np.full((h, w, 3), (12, 6, 14), np.float32), rim * 255]), out)
+        out = over(np.dstack([shade.clip(0, 255), body * 255]), out)
+        return mid, a
+
+    for angle, tall in stems:
+        length = tall * (h - 60)
+        mid, a = spike(foot + [angle * 46, r.uniform(-6, 10)], angle * 0.72, length, 15 + 9 * tall, -angle * r.uniform(0.3, 0.8) + r.uniform(-0.2, 0.2))
+        for at in (9, 17, 25):
+            sign = 1 if (at // 8) % 2 else -1
+            spike(mid[at], a[at] + sign * r.uniform(0.9, 1.25), length * 0.15 * (1.2 - at / 40), 6.0, -sign * 0.5)
+    # clods of torn earth hide the roots
+    clod = field(h, w, [(9, 13, 1.0), (4, 5, 0.5)])
+    d = np.hypot((xx - foot[0]) / 128, (yy - foot[1] - 4) / 26)
+    a = ((1.0 - d) * 3.2 + (clod - 0.5) * 3.4).clip(0, 1)
+    earth = ramp((clod * 1.3 - 0.2 + (foot[1] - yy) / 90).clip(0, 1), [(0, (16, 10, 14)), (0.6, (52, 32, 34)), (1, (98, 64, 60))])
+    out = over(np.dstack([earth, a * 255]), out)
+    return cv2.GaussianBlur(kuwahara(out, 3), (0, 0), 0.7)
 
 
 # -------------------------------------------------------- pieces of the sheets
@@ -355,6 +421,16 @@ def main():
     icon("meteor", 1, scene((fall[0], 128, 0.92, 0.55, 0.45)), (52, 18, 6), manifest)
     icon("meteor", 2, scene((fall[1], 128, 0.52, 0.76, 0.27), (fall[3], 128, 0.74, 0.44, 0.60)), (52, 18, 6), manifest)
     icon("meteor", 3, scene((fall[1], 128, 0.36, 0.24, 0.30), (fall[2], 128, 0.34, 0.86, 0.66), (fall[3], 128, 0.76, 0.54, 0.54)), (86, 28, 8), manifest)
+
+    # what bosses call up ----------------------------------------------------
+    for i, im in enumerate(pyre(6)):
+        im = shrink(im, 0.5)
+        put(f"spells/hellfire_{i}", im, manifest, (im.shape[1] // 2, im.shape[0] - 13))
+    for i, im in enumerate(comet(4, 340, 220, 62, stops=HELL)):
+        put(f"spells/hellbreath_{i}", shrink(im, 0.5), manifest, (126, 55))
+    for i in range(2):
+        im = shrink(briar(5 + i), 0.5)
+        put(f"spells/briar_{i}", im, manifest, (im.shape[1] // 2, im.shape[0] - 16))
     path.write_text(json.dumps(dict(sorted(manifest.items())), indent=1), newline="\n")
 
 
