@@ -176,7 +176,8 @@ func tick(dt: float) -> void:
 	weather.tick(dt, _hurt_glow + (0.35 + 0.15 * sin(clock * 5.0) if player.hp < player.max_hp * 0.25 and not player.dead else 0.0))
 	match state:
 		State.CLEARED:
-			if (_state_time > 2.6 and not pickups.has_chest() and pending_levels == 0) or _state_time > 14.0:
+			# no time limit: nobody is dragged off while something still lies about
+			if _state_time > 2.6 and pickups.count() == 0 and pending_levels == 0:
 				_leave_chapter()
 		State.DEAD:
 			if _state_time > 2.2:
@@ -480,7 +481,7 @@ func _on_boss_dead(e: Enemy) -> void:
 			_dying.append(other)
 			pickups.gem(other.position, other.xp)
 	_scatter_gold(e.position, Db.GOLD.boss)
-	pickups.vacuum()
+	pickups.vacuum(true)
 	_state_time = 0.0
 	if chapter >= Db.LAST_CHAPTER:
 		state = State.WON

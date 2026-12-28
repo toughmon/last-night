@@ -47,6 +47,8 @@ func coin(at: Vector2, worth: int, from := Vector2.INF) -> void:
 func _put(id: String, at: Vector2, xp: int, worth := 0) -> void:
 	var s := Sprite2D.new()
 	s.texture = Art.tex("pickups/" + id)
+	if id.begins_with("chest"):
+		at = game.arena.push_out(at, Db.PLAYER.radius)     # the way on depends on it: never inside a tomb
 	at = game.arena.clamp_inside(at)
 	s.position = at
 	s.scale = Vector2.ONE * float(Db.PICKUPS[id].scale) * (0.72 if id == "gem_large" and xp < 8 else 1.0) * (0.58 if worth > 0 else 1.0)
@@ -56,9 +58,10 @@ func _put(id: String, at: Vector2, xp: int, worth := 0) -> void:
 	_live.append({id = id, node = s, xp = xp, gold = worth, base = at, size = s.scale, t = randf() * 6.0, born = 0.0, pull = false, speed = 0.0, chest = id.begins_with("chest"), from = Vector2.INF})
 
 
-func vacuum() -> void:
+## `everything`: field items too. Chests always wait to be walked to.
+func vacuum(everything := false) -> void:
 	for p: Dictionary in _live:
-		if p.xp > 0 or p.id == "coins":
+		if p.xp > 0 or p.id == "coins" or (everything and not p.chest):
 			p.pull = true
 
 

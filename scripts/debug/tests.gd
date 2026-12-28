@@ -504,6 +504,16 @@ func _test_flow() -> void:
 	game.level = 12
 	for n in range(1, 6):
 		check("chapter %d begins" % n, game.chapter == n and game.state == Game.State.PLAY, [game.chapter, game.state])
+		var sealed := 0
+		for o: Dictionary in game.arena._props:
+			for k in 8:
+				game.pickups.drop("chest_wood", o.pos + Vector2.from_angle(TAU * k / 8.0) * 5.0)
+				var lies: Vector2 = game.pickups._live[-1].base
+				var stand := game.arena.clamp_inside(game.arena.push_out(lies, Db.PLAYER.radius))
+				if (stand - Vector2(0, 30)).distance_to(lies) >= 60.0:
+					sealed += 1
+		game.pickups.clear()
+		check("every chest of chapter %d can be reached" % n, sealed == 0, sealed)
 		game.spawner._minis.clear()
 		game.spawner._elites.clear()
 		game.time = Db.BOSS_TIME - 0.5
@@ -516,7 +526,22 @@ func _test_flow() -> void:
 		if n < 5:
 			check("boss %d leaves a legendary chest" % n, game.state == Game.State.CLEARED and game.pickups.has_chest())
 			var hp_before := game.player.hp
-			for i in 60 * 16:
+			if n == 1:
+				# the hero dawdles: chests wait, all the rest comes by itself
+				var pilot := game.pilot
+				game.pilot = null
+				var chest := game.pickups.chest_position()
+				game.player.position = game.arena.clamp_inside(Vector2.ZERO if chest.x > Db.MAP_SIZE.x * 0.5 else Db.MAP_SIZE)
+				game.pickups.drop("chest_wood", chest + Vector2(200, 0))
+				game.pickups.drop("chicken", chest + Vector2(-200, 0))
+				game.pickups.vacuum(true)
+				_ticks(game, 30.0)
+				check("the next chapter waits for the chests", game.chapter == 1 and game.state == Game.State.CLEARED, [game.chapter, game.state])
+				check("only chests are left lying", game.pickups.count() == 2 and game.pickups.has_chest(), game.pickups.count())
+				game.pilot = pilot
+			for i in 60 * 30:
+				if game.state == Game.State.CLEARED and game.pickups.has_chest():
+					game.player.position = game.pickups.chest_position()
 				game.tick(1.0 / 60.0)
 				if game.chapter == n + 1:
 					break
