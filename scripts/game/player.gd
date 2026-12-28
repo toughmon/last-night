@@ -28,7 +28,7 @@ var _crow_pos := Vector2.ZERO
 func setup(owner: Game, skin_id: String) -> void:
 	game = owner
 	skin = skin_id
-	crow.material = game.actor_material
+	crow.material = game.gear_material
 	crow.centered = false
 	var key := "weapons/crow_evolved"
 	if skin == "eclipse":

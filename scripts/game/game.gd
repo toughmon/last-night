@@ -35,7 +35,8 @@ var lucky: Enemy = null      ## a lucky monster, while it is about
 var lucky_seen := 0
 var lucky_caught := 0
 var pilot: Autopilot = null
-var actor_material := ShaderMaterial.new()
+var actor_material := ShaderMaterial.new()      ## creatures only: it reads their self_modulate
+var gear_material := ShaderMaterial.new()       ## the crow and the shields
 
 var _dying: Array = []
 var _free: Array = []
@@ -67,6 +68,7 @@ var _sweep := false          ## clear all hazards once this tick's loops are don
 
 func _ready() -> void:
 	actor_material.shader = preload("res://shaders/actor.gdshader")
+	gear_material.shader = preload("res://shaders/hero.gdshader")
 	for part: Node in [telegraphs, eruptions, zones, pickups, shots, arsenal, fx, shadows, overlay, weather, hud]:
 		part.game = self
 	fx.floor_layer = floor_fx

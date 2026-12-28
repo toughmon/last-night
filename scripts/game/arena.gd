@@ -27,6 +27,7 @@ func build(owner: Game, chapter: int) -> void:
 	(game.ground.material as ShaderMaterial).set_shader_parameter(&"amount", info.shade)
 	game.ground.self_modulate = info.tint
 	game.actor_material.set_shader_parameter(&"lift", info.get("lift", 0.0))
+	game.gear_material.set_shader_parameter(&"lift", info.get("lift", 0.0))
 	game.player.rig.set_lift(info.get("lift", 0.0))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7717 * chapter

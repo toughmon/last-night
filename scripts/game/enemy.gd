@@ -51,7 +51,6 @@ var touch_cd := 0.0
 var left := 0.0          ## seconds until a fleeing creature is gone for good
 
 var _flash := 0.0
-var _shown_flash := -1.0
 var _dying := 0.0
 var _size := 1.0
 var _face := 1.0
@@ -68,7 +67,9 @@ var _flinch := 0.0
 var _vanished := false           ## it got away: fades without falling
 var _struck := 0.0               ## how much longer a lucky monster looks hurt
 var _track := 0.0                ## ground covered since its last footprint
-var _tint := Color(1, 1, 1, 0)
+## What the shader draws this one with (see actor.gdshader), sent as self_modulate:
+## r white flash, g burnt to ash, b slowed (1) or frozen (2), a ripple of a painted pose
+var _look := Color(0, 0, 0, 0)
 
 
 func setup(id: String, data: Dictionary, new_rank: Rank, scale_mul: float, key: String) -> void:
@@ -101,7 +102,6 @@ func setup(id: String, data: Dictionary, new_rank: Rank, scale_mul: float, key: 
 	affix_cd = randf_range(2.0, 4.0)
 	touch_cd = 0.0
 	_flash = 0.0
-	_shown_flash = -1.0
 	_dying = 0.0
 	_size = float(data.s) * scale_mul
 	_looks = data.get("looks", 1)
@@ -114,9 +114,7 @@ func setup(id: String, data: Dictionary, new_rank: Rank, scale_mul: float, key: 
 	_vanished = false
 	_struck = 0.0
 	_track = 0.0
-	_tint = Color(1, 1, 1, 0)
-	set_instance_shader_parameter(&"tint", _tint)
-	set_instance_shader_parameter(&"dissolve", 0.0)
+	_look = Color(0, 0, 0, 0)
 	centered = false
 	show_pose(key)
 	modulate = Color.WHITE
@@ -145,7 +143,8 @@ func show_pose(key: String) -> void:
 		_tall = texture.get_height()
 		hframes = 1
 		vframes = 1
-	set_instance_shader_parameter(&"cloth", Vector2.ZERO)
+	_look.a = 0.0
+	self_modulate = _look
 	stand()
 
 
@@ -181,12 +180,6 @@ func hit_flash(strength := 1.0) -> void:
 	_flinch = maxf(_flinch, strength)
 
 
-func set_tint(c: Color) -> void:
-	if c != _tint:
-		_tint = c
-		set_instance_shader_parameter(&"tint", c)
-
-
 func tick(dt: float, game: Game) -> void:
 	age += dt
 	touch_cd -= dt
@@ -197,12 +190,7 @@ func tick(dt: float, game: Game) -> void:
 		if slow <= 0.0:
 			slow_mul = 1.0
 	frozen = game.freeze_time > 0.0 and rank != Rank.BOSS
-	if frozen:
-		set_tint(Color(0.55, 0.68, 0.85, 0.55))
-	elif slow > 0.0:
-		set_tint(Color(0.62, 0.78, 0.95, 0.28))
-	else:
-		set_tint(Color(1, 1, 1, 0))
+	_look.b = 2.0 if frozen else (1.0 if slow > 0.0 else 0.0)
 
 	var step := Vector2.ZERO
 	var pushed := Vector2.ZERO
@@ -390,7 +378,7 @@ func _animate(dt: float, moved: float) -> void:
 		sx = brain.squash
 		rotation = brain.lean
 		if _strip.is_empty():
-			set_instance_shader_parameter(&"cloth", Vector2(age * 4.2, 3.4))
+			_look.a = age * 4.2
 	elif ai == "flee" and _strip.is_empty():
 		# a painted pose: it bounces with glee, and trembles when hurt or in haste
 		var beat := sin(age * (30.0 if _struck > 0.0 or lunging == 2 else 11.0))
@@ -404,9 +392,8 @@ func _animate(dt: float, moved: float) -> void:
 		sx = 1.0 + 0.05 * _flinch
 	var m := _size * _mul
 	scale = Vector2(_face * _looks * m * sx, m * sy)
-	if _flash != _shown_flash:
-		_shown_flash = _flash
-		set_instance_shader_parameter(&"flash", _flash * 0.85)
+	_look.r = _flash * 0.85
+	self_modulate = _look
 
 
 ## The walk keeps pace with the ground covered, so feet hardly slide.
@@ -440,7 +427,8 @@ func start_dying(linger := 0.45) -> void:
 	if rank != Rank.BOSS:
 		show_pose(walk_key)
 		stand()
-	set_instance_shader_parameter(&"flash", 0.0)
+	_look.r = 0.0
+	self_modulate = _look
 	set_meta(&"linger", linger)
 
 
@@ -468,7 +456,8 @@ func tick_dying(dt: float) -> bool:
 		k = maxf(0.0, k - 0.35) / 0.65
 	elif ai == "flee" and not _vanished:
 		k = maxf(0.0, k - 0.6) / 0.4
-	set_instance_shader_parameter(&"dissolve", clampf(k, 0.0, 1.0))
+	_look.g = clampf(k, 0.0, 1.0)
+	self_modulate = _look
 	position += knock * dt
 	knock *= exp(-dt * 8.0)
 	return _dying > 0.0

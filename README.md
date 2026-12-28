@@ -19,6 +19,7 @@ Godot 4.7.2에서 `project.godot`을 열고 F5. 명령줄에서는 `godot --path
 | --- | --- |
 | `scripts/autoload/db.gd` | **모든 수치와 문구.** 무기·유물·몬스터·보스·챕터·뽑기 확률·금화와 영구 강화. 밸런스는 여기만 고치면 된다 |
 | `scripts/game/` | 전투. `game.gd`가 `tick(dt)`로 전체를 굴린다. 무기는 `arsenal.gd`, 보스 패턴은 `boss_brain.gd`, 예고 모양대로 솟는 번개·불·얼음은 `eruptions.gd` |
+| `shaders/` | 셰이더. 개체마다 다른 값은 `instance uniform` 말고 `self_modulate`로 넘긴다. GL Compatibility에서는 16개까지만 안전하고, 넘으면 폰에서 그림이 깨진다 |
 | `scripts/ui/` | HUD와 메뉴 화면 |
 | `scripts/autoload/` | `save.gd` 저장·뽑기, `sfx.gd` 소리, `art.gd` 그림 로더 |
 | `scripts/debug/` | 자동 플레이 봇, 규칙 테스트, 화면 순회 |

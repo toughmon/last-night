@@ -479,7 +479,7 @@ func _tick_shields(dt: float) -> void:
 	var n := int(_n("shield", "count", i))
 	while _shields.size() < n:
 		var s := Sprite2D.new()
-		s.material = game.actor_material
+		s.material = game.gear_material
 		game.actors.add_child(s)
 		_shields.append(s)
 	var orbit := _n("shield", "area", i)

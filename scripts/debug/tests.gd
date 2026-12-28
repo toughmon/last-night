@@ -209,6 +209,11 @@ func _test_save() -> void:
 
 # --------------------------------------------------------------------- content
 func _test_content() -> void:
+	# phones draw garbage from the 17th user of an `instance uniform` on
+	for file: String in DirAccess.get_files_at("res://shaders"):
+		if file.get_extension() in ["gdshader", "gdshaderinc"]:
+			var lines := FileAccess.get_file_as_string("res://shaders/" + file).split("\n")
+			check(file + " has no instance uniforms", not Array(lines).any(func(l: String) -> bool: return l.strip_edges().begins_with("instance uniform")))
 	var need: Array = []
 	for id: String in Db.WEAPONS:
 		need.append_array(["icons/%s_1" % id, "icons/%s_2" % id, "icons/%s_3" % id])
@@ -846,6 +851,20 @@ func _test_foes() -> void:
 		check(id + " has a picture for every blow", all_painted or Art.info("foes/mini/" + id).hit == 6)
 
 	var game := await _new_game()
+	# what the shader reads out of self_modulate
+	var chilled := _lone(game, func() -> Enemy: return game.spawner.spawn("skeleton_knight", game.player.position + Vector2(400, 0)))
+	check("a newcomer is drawn plainly", chilled.self_modulate == Color(0, 0, 0, 0), chilled.self_modulate)
+	chilled.slow = 1.0
+	chilled.hit_flash()
+	chilled.tick(1.0 / 60.0, game)
+	check("a blow flashes and slowness tints", chilled.self_modulate.r > 0.4 and chilled.self_modulate.b == 1.0, chilled.self_modulate)
+	game.freeze_time = 1.0
+	chilled.tick(1.0 / 60.0, game)
+	check("frozen looks frozen", chilled.self_modulate.b == 2.0, chilled.self_modulate)
+	game.freeze_time = 0.0
+	chilled.start_dying(1.0)
+	chilled.tick_dying(0.9)
+	check("the dead burn to ash without a flash", chilled.self_modulate.g > 0.5 and chilled.self_modulate.r == 0.0, chilled.self_modulate)
 	# the walk follows the ground covered
 	for kind: String in ["skeleton_knight", "ash_wolf", "charcoal_golem"]:
 		var e := _lone(game, func() -> Enemy: return game.spawner.spawn(kind, game.player.position + Vector2(600, 0)))

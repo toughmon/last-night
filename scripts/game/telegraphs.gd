@@ -36,9 +36,9 @@ func add(shape: String, at: Vector2, angle: float, size: Vector2, delay: float, 
 	s.position = at
 	s.rotation = angle + (PI / 2 if shape in FROM_BASE else 0.0)
 	s.scale = size / tex.get_size()
+	# read by the shader: r progress, g mode, b fade
+	s.self_modulate = Color(0.0, 1.0 if shape in FROM_BASE else 0.0, 1.0)
 	add_child(s)
-	s.set_instance_shader_parameter(&"mode", 1.0 if shape in FROM_BASE else 0.0)
-	s.set_instance_shader_parameter(&"progress", 0.0)
 	_live.append({shape = shape, node = s, t = 0.0, delay = delay, damage = damage, opts = opts, fired = false, size = size,
 		owner_uid = opts.owner.uid if opts.get("owner") != null else 0})
 
@@ -82,7 +82,7 @@ func tick(dt: float) -> void:
 			_remove(i)
 			continue
 		if not g.fired:
-			node.set_instance_shader_parameter(&"progress", clampf(g.t / g.delay, 0.0, 1.0))
+			node.self_modulate.r = clampf(g.t / g.delay, 0.0, 1.0)
 			if g.t >= g.delay:
 				g.fired = true
 				g.t = 0.0
@@ -90,11 +90,11 @@ func tick(dt: float) -> void:
 		else:
 			var hold: float = g.opts.get("hold", 0.0)
 			if g.t < hold:
-				node.set_instance_shader_parameter(&"fade", 0.55)
+				node.self_modulate.b = 0.55
 				if g.damage > 0.0 and covers(g.shape, node, game.player.position):
 					game.player.hurt(g.damage * 0.6, null, "telegraph")
 				continue
-			node.set_instance_shader_parameter(&"fade", (1.0 - (g.t - hold) / FADE) * (0.55 if hold > 0.0 else 1.0))
+			node.self_modulate.b = (1.0 - (g.t - hold) / FADE) * (0.55 if hold > 0.0 else 1.0)
 			if g.t > hold + FADE:
 				_remove(i)
 
